@@ -59,12 +59,14 @@ lefthook = "2.2.4"
 # frontend/package.json の `devEngines`（npm 11 以上、onFail: error）が守る。並びが崩れて npm 10 が
 # 解決されると、`npm install` / `npm ci` / `npm run` が EBADDEVENGINES で止まる（#832）。無言で lock が
 # 変わるのではなく、その場で落ちる。下限を 11 にしているのは、11 と 12 の lock が一致するため。
+# node 24 へ上げた後（#1052）は、node 同梱の npm が 11 系（24.22.3 で 11.19.1）になった。並びが崩れても
+# devEngines は止めないが、11 と 12 の lock は一致するので lock の巻き添えは起きない。
 # Dependabot は自前の npm（2026-11-25 のジョブログで 12.2.0）で lock を書くので、この下限を満たす。
 #
 # CI（frontend / browser-e2e）の install_args にも npm:npm を入れている。devEngines は `npm ci` にも効くので、
 # node 同梱の npm 10 のままでは落ちる。順序が崩れたときに CI も赤くなる。
 "npm:npm" = "12.2.3"
-node = "22"
+node = "24"
 "aqua:koalaman/shellcheck" = "0.11.0"
 "pipx:diff-cover" = "11.0.4"
 "pipx:sqlfluff" = "4.5.0"
