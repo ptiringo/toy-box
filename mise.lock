@@ -407,6 +407,7 @@ url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8
 [[tools."http:kotlin-lsp"]]
 version = "271.2085.0"
 backend = "http:kotlin-lsp"
+unsupported_platforms = ["windows-x64"]
 
 [tools."http:kotlin-lsp".options]
 rename_exe = "kotlin-lsp"
@@ -428,6 +429,15 @@ url = "https://download.jetbrains.com/language-server/kotlin-server/271.2085.0/k
 checksum = "sha256:e398e799027f41749ea33faa57470307d13d40f910961858c7e30adbd778ae08"
 url = "https://download.jetbrains.com/language-server/kotlin-server/271.2085.0/kotlin-server-271.2085.0.tar.gz"
 
+[[tools."http:kotlin-lsp"]]
+version = "271.2085.0"
+backend = "http:kotlin-lsp"
+
+[tools."http:kotlin-lsp".options]
+format = "zip"
+rename_exe = "kotlin-lsp"
+strip_components = "1"
+
 [tools."http:kotlin-lsp"."platforms.macos-arm64"]
 checksum = "sha256:2d22388f58be6f4dfa7a8f18c1e231871164dcacc16e407559029d7232816b4a"
 url = "https://download.jetbrains.com/language-server/kotlin-server/271.2085.0/kotlin-server-271.2085.0-aarch64.sit"
@@ -439,6 +449,7 @@ url = "https://download.jetbrains.com/language-server/kotlin-server/271.2085.0/k
 [[tools."http:tfctl"]]
 version = "0.4.0"
 backend = "http:tfctl"
+unsupported_platforms = ["windows-x64"]
 
 [tools."http:tfctl"."platforms.linux-arm64"]
 checksum = "sha256:5f2caf7900b8f43dd72f390b992bafceab4ae85bbc58b60325bb1888ef9a0e53"

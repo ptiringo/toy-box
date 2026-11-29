@@ -16,4 +16,4 @@
 - FAILED タスクなし
 
 ## 4. PR 作成手段
-- 下記「PR 作成手段」を参照（PR 本文にも同内容を記載）
+- `gh api repos/ptiringo/toy-box/pulls`（REST, draft=true）で作成成功（gh CLI の REST 呼び出し。GraphQL 系は不可）。PR: #1112
