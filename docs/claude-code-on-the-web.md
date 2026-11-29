@@ -37,6 +37,8 @@ bash "$(find / -type f -name web-setup.sh -path '*/scripts/web-setup.sh' 2>/dev/
 
 > **なぜ `bash scripts/web-setup.sh` ではなく `find` で絶対パス解決するか**: セットアップスクリプトの実行時 CWD は公式ドキュメントに記載がなく、リポジトリルートである保証がない。repo 相対パスで呼ぶと `exit 127: No such file or directory` になる（実測）。リポジトリのクローン自体は setup 実行時点で存在する（"Cloud sessions start from a fresh clone ... Everything committed is available"）が、クローン先パスも未文書化のため、コミット済みヘルパーを `find` で引いて絶対パスで実行する。ヘルパー側は自分の位置からリポジトリルートへ `cd` するので、以降の `mise trust` / `mise install`（`mise.toml` を読む）は正しく走る。
 
+> **`mise.lock` を退避して終了時に戻す**: `mise install` はそのたびに `mise.lock` を書き換える（kotlin-lsp のエントリの分裂（#762）や `unsupported_platforms` の追記）。セットアップ後の作業ツリーにその差分が残ると、セッションの `git commit -a` に巻き込まれ、PR の Mise Lock Platform Check が赤くなる（#1113。routines の試し打ちで実測）。`scripts/web-setup.sh` は冒頭で `mise.lock` を退避し、`trap ... EXIT` で成否にかかわらず元へ戻す。
+
 > **なぜ SessionStart フックでなく setup スクリプトか**: 公式は「ランタイム/CLI の導入は setup スクリプト、両環境で要るプロジェクト設定は SessionStart フック」を推奨している。mise + JDK の導入は前者にあたる。加えて SessionStart フックに寄せると、初回セッションで mise 未導入のまま既存の `session-start-mise.sh`（`mise hook-env`）が空振りし PATH が注入されない順序問題が起きる。setup スクリプトは Claude Code 起動前に完走するのでこれを避けられる。
 
 ### 2. Custom 許可ドメイン
