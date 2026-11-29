@@ -75,7 +75,7 @@
 | [0063](0063-dprint-config-file-formatting.md) | 設定ファイル（TOML/JSON/YAML）の整形に dprint を採用し lefthook / CI でゲートする | Accepted（一部 [0086](0086-dprint-plugins-via-npm-with-cooldown.md) で改訂） |
 | [0064](0064-authn-via-identity-platform-authz-in-app.md) | 認証は GCP Identity Platform に委譲し、認可の権限は自前 DB に持つ | Accepted |
 | [0065](0065-claude-code-on-the-web-support.md) | Claude Code on the web を軽量変更ワークフローとして最小サポートする | Accepted |
-| [0066](0066-gh-cli-via-gh-token-on-web.md) | Claude Code on the web で gh CLI を GH_TOKEN 認証で使う | Accepted |
+| [0066](0066-gh-cli-via-gh-token-on-web.md) | Claude Code on the web で gh CLI を GH_TOKEN 認証で使う | Accepted（Project の操作は [0096](0096-no-github-projects-from-cloud-sessions.md) で改めた） |
 | [0067](0067-per-player-world-tenant-isolation.md) | プレイヤーごとの世界によるテナント分離 | Accepted |
 | [0068](0068-manual-infra-apply-with-notification.md) | infra の HCP Terraform apply を手動承認 + 通知にする（auto_apply 無効化） | Accepted |
 | [0069](0069-carried-over-registration-path.md) | 内国産既存馬はシステム境界の移行取り込み経路で血統登録する | Accepted |
@@ -105,3 +105,4 @@
 | [0093](0093-openapi-spec-diff-in-pr.md) | PR で OpenAPI 仕様の差分を oasdiff で可視化する（落とすかは保留） | Accepted |
 | [0094](0094-prisma-usage-monitoring-via-management-api.md) | 本番 DB の operations の使用量を Management API で毎日見て、閾値で Issue を立てる | Accepted |
 | [0095](0095-periodic-refactor-via-routines.md) | 意味の劣化を、routines の週次実行が出す小さなリファクタリング PR で直し続ける | Accepted |
+| [0096](0096-no-github-projects-from-cloud-sessions.md) | クラウドのセッションからは GitHub Project を操作せず、REST で済む操作だけを任せる | Accepted |
