@@ -6,7 +6,7 @@
 
 ## 前提
 
-- **Node**: `mise.toml` の `node`（22 系）。リポジトリルートで `mise install` すれば入る。
+- **Node**: `mise.toml` の `node`（24 系。Firebase が `>=24.12` を要求する。#1052）。リポジトリルートで `mise install` すれば入る。
 - **実 Identity Platform テナント**: 手で触って確認するときのログインは Firebase Auth JS SDK 経由で実テナントに対して行う。email/password サインインを有効化し、テストユーザーを1人作っておく。
   自動のブラウザ E2E（`npm run test:e2e`）だけは Firebase Auth Emulator を使うので実テナントも `.env.local` も要らない（後述）。
 
