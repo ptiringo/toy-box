@@ -1,6 +1,6 @@
 # 0066. Claude Code on the web で gh CLI を GH_TOKEN 認証で使う
 
-- Status: Accepted
+- Status: Accepted（クラウドで GitHub Project を操作できるという見込みは [ADR-0096](0096-no-github-projects-from-cloud-sessions.md) で改めた）
 - Date: 2026-07-13
 - Deciders: ptiringo
 

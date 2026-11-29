@@ -9,7 +9,7 @@
 クラウドセッションで `./gradlew check`（ビルド + テスト + Testcontainers + カバレッジゲート）が緑になること。加えて次を **best-effort** で有効化する（いずれも失敗しても check 緑には影響しない補助）:
 
 - kotlin-lsp（編集時診断・コードナビ。#627。手順は「kotlin-lsp の有効化」節）。
-- `gh` CLI（Issue/PR・Projects #4・PR マージ。#628。手順は「gh CLI（GitHub 操作）」節）。
+- `gh` CLI（REST の `gh api` で済む操作に限る。GraphQL と Projects #4 は使えない。#628 / #1037。詳細は「gh CLI（GitHub 操作）」節）。
 
 terraform MCP（`docker run`）のフル同等化はスコープ外（本ドキュメント末尾「スコープ外」参照）。
 
@@ -78,6 +78,8 @@ LC_ALL=C.utf8
 
 #### GitHub 操作用（`gh` CLI）
 
+> **2026-11-30 の実測で、この節の前提は崩れた**（#1037 / [ADR-0096](adr/0096-no-github-projects-from-cloud-sessions.md)）。Secrets に置いた `GH_TOKEN` はセッションに届かず、プロキシが差し替えた値に置き換わる。GraphQL（Projects #4 を含む）はプロキシが止めており、PAT では通せない。以下は ADR-0066 の時点の手順として残す。
+
 クラウド／モバイルから `gh` で Issue/PR・Projects #4（Priority）・PR マージを回すために、**自前 PAT を `GH_TOKEN` として UI の Secrets に登録する**（設計・認証運用は [ADR-0066](adr/0066-gh-cli-via-gh-token-on-web.md)、#628）。
 
 ```
@@ -139,21 +141,32 @@ Claude Code の `kotlin-lsp@claude-plugins-official` プラグイン（`.claude/
 - **認証**: UI の Secrets に登録した `GH_TOKEN`（自前 PAT）を gh が**自動採用**する。`gh auth login` はしない。PAT のスコープ・登録手順は「UI 側に設定する内容 → 3. 環境変数 → GitHub 操作用」を参照。
 - **許可ドメイン**: `gh`（api.github.com / github.com / objects.githubusercontent.com）は GitHub なので**デフォルト Trusted・Custom 追加不要**（`mise install aqua:cli/cli` の api 参照・バイナリ取得も同経路。GH_TOKEN があると未認証 60/h レート制限も避けられる）。
 
-### 検証結果（この follow-up セッションで実測）
+### 現在の挙動（2026-11-30 の実測、#1037）
 
-> **重要な前提**: この follow-up の実装セッションは自動起動の管理環境で、egress が**リポジトリスコープの egress プロキシ**越しだった。ユーザーが対話的に開く「Claude Code on the web」セッション（自前 PAT を Secrets に登録）とは egress ポリシーが異なる。両者の差を明示する。
-
-`echo ${GH_TOKEN:+set}` と `gh` の各操作を実機で叩いた結果:
+クラウドの環境「デフォルト」で動く routine のセッションで、読むだけの切り分けをした結果。設計判断は [ADR-0096](adr/0096-no-github-projects-from-cloud-sessions.md)。
 
 | 検証 | 結果 | 意味 |
 |------|------|------|
-| `echo ${GH_TOKEN:+set}` | **set**（`GITHUB_TOKEN` も） | **env は非対話シェルに届く**。setup フェーズ限定で消える #611 の落とし穴3（env が来ない）は**再発しない**。devcontainer 側の env 橋渡し（remoteEnv 等）は**不要**。 |
-| `gh api user -q .login` | **`ptiringo`** | user レベルの認証・API は通る。gh が `GH_TOKEN` を採用できている。 |
-| `gh api rate_limit -i`（`X-Oauth-Scopes`） | `repo, project, read:org, ...` | 背後トークンは **`repo` + `project` スコープを保持**。Projects 操作の前提は満たす。 |
-| `gh auth status` | 「token is invalid」と表示 | gh 独自の検証ヒューリスティックが表示するだけで、実 API 呼び出し（上記 `gh api user`）は通る。**表示に反して機能する**。 |
-| `gh issue list` / `gh pr list` / `gh project view 4` | このセッションでは **403**（GraphQL 未許可） | 上記プロキシが GraphQL/repo REST を Claude GitHub App 経由にゲートしていたため。**ユーザーの対話セッション（自前 PAT・GitHub Trusted）ではこの制限はなく、repo/org/Projects 操作が通る想定**。 |
+| `GH_TOKEN` / `GITHUB_TOKEN` | どちらも 14 文字、先頭 `prox` | Secrets に置いた PAT ではない。**プロキシが差し替えた値**が入る |
+| `gh api -i user` | 200、`ptiringo`。`X-Oauth-Scopes` は空 | REST はプロキシ経由で通る |
+| `gh api graphql -f query='{viewer{login}}'` | **403**。本文は "GitHub GraphQL is not available from Claude Code sessions; use the REST API" | GraphQL はプロキシの方針で止まっている |
+| トークンを外した `gh api graphql` / 素の `curl` で GraphQL | 未認証 / 403 | トークンの有無に関係なく通らない |
+| `gh project item-list 4 --owner ptiringo` | `unknown owner type`（GraphQL が通らないため） | **Projects #4 はクラウドから操作できない** |
+| `gh auth status` | 「token is invalid」 | GraphQL の 403 を受けた表示。REST は通るので、トークンが失効しているわけではない |
 
-**結論**: `GH_TOKEN` を Secrets に登録すれば gh は非対話シェルで自動採用され、user レベル API は実機で通ることを確認した。トークンは `repo` + `project` スコープを持つ。repo/org/GraphQL 操作の実 403 は**実装セッション固有のプロキシ制限**で、ユーザーの対話セッション（GitHub が Trusted・自前 PAT）では発生しない見込み。**env 橋渡しのフォールバックは不要**（env が非対話シェルに届くことを実測で確認済み）。この差はユーザーの対話セッションで `gh issue list` 等を叩いて確定すること。
+**結論**: クラウドのセッションに任せる GitHub の操作は、REST の `gh api` で済むものに限る（PR の作成・コメント・check-runs の参照など）。`gh pr create` / `gh issue list` / `gh project ...` のように GraphQL を使うサブコマンドは使えない。Project への追加は組み込みの自動追加（#1019）が担い、Priority は手元のセッションで付ける。
+
+### 検証結果（ADR-0066 の時点、2026-07）
+
+> 当時の記録。「ユーザーの対話セッションでは GraphQL の制限はない見込み」は、上の 2026-11-30 の実測で否定された。
+
+| 検証 | 結果 |
+|------|------|
+| `echo ${GH_TOKEN:+set}` | set（`GITHUB_TOKEN` も）。env は非対話シェルに届いた |
+| `gh api user -q .login` | `ptiringo` |
+| `gh api rate_limit -i`（`X-Oauth-Scopes`） | `repo, project, read:org, ...` |
+| `gh auth status` | 「token is invalid」と表示したが、REST の呼び出しは通った |
+| `gh issue list` / `gh pr list` / `gh project view 4` | 403（GraphQL 未許可） |
 
 ## スコープ外（別 Issue で扱う）
 
