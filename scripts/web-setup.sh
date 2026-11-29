@@ -21,6 +21,17 @@ set -euo pipefail
 # `mise install`（mise.toml を読む）はリポジトリルートで実行する必要がある。
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# 後続の `mise install` は、そのたびに mise.lock を書き換える（kotlin-lsp のエントリの分裂（#762）や
+# `unsupported_platforms` の追記）。セットアップ後の作業ツリーにその差分が残ると、セッションの
+# `git commit -a` に巻き込まれて PR の Mise Lock Platform Check が赤くなる（#1113。routines の試し打ちで実測）。
+# 導入の成否にかかわらず、終了時に元へ戻す。
+if [ -f mise.lock ]; then
+  mise_lock_backup="$(mktemp)"
+  cp mise.lock "${mise_lock_backup}"
+  # 成功時の終了（exit 0）でも set -e による失敗でも走らせる。
+  trap 'cp "${mise_lock_backup}" mise.lock && rm -f "${mise_lock_backup}"' EXIT
+fi
+
 # UTF-8 ロケールを使う。クラウド VM の既定ロケールは POSIX(C) で、JVM の sun.jnu.encoding
 # （ファイル名エンコーディング）が非 UTF-8 になる。すると日本語のテストメソッド名から生成される
 # .class のパスを書き出せず、Kotlin コンパイラが InvalidPathException で内部エラーになる。
