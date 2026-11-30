@@ -94,6 +94,7 @@ GH_TOKEN=<自前 PAT>
 
 クラウドの egress は TLS を再署名する[セキュリティプロキシ](https://code.claude.com/docs/en/claude-code-on-the-web#security-proxy)経由で、証明書の発行者は `O = Anthropic, CN = Egress Gateway SDS Issuing CA (production)`。
 
+- **依存の取得がときどき 404 で落ちる**（#1117）。2026-11-29〜30 に、Maven Central の jar や pom の取得が 404 になって `./gradlew check` が落ちた。落ちる座標は実行ごとに違い、同じ URL が数秒後や別の実行では 200 を返した。2026-11-30 の切り分けでは 80 回の取得がすべて 200 で、空のキャッシュからの `check` も 1 回目で通った。原因（プロキシか CDN か）は確定していない。Gradle は 404 を「存在しない」と受け取りその場ではやり直さないので、落ちたら回し直す（取れた分はキャッシュに残る）。定期リファクタリングのスキル（`.claude/skills/periodic-refactor/SKILL.md`）はこの回し直しを手順に入れている
 - **セッション**には CA 入り truststore が `JAVA_TOOL_OPTIONS`（`-Djavax.net.ssl.trustStore=…/java-truststore.p12` + プロキシ設定）で渡るため、JVM は素で TLS を通せる。CA バンドルの実体は `NODE_EXTRA_CA_CERTS` / `SSL_CERT_FILE` / `CURL_CA_BUNDLE` / `REQUESTS_CA_BUNDLE` が指すファイル。
 - **setup スクリプトの実行コンテキストには `JAVA_TOOL_OPTIONS` が渡らない**。そのため mise 導入直後の Temurin は独自 cacerts のままで、Gradle の HTTPS ダウンロードが `PKIX path building failed` で落ちる。`scripts/web-setup.sh` はプロキシ CA を JDK の cacerts に取り込んでこれを解消する。
 
