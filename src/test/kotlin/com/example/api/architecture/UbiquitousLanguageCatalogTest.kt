@@ -178,6 +178,7 @@ class UbiquitousLanguageCatalogTest {
         }
 
         fun replaceGeneratedBlock(content: String, generated: String): String =
-            blockRegex().replace(content, "$BEGIN_MARKER\n\n$generated\n\n$END_MARKER")
+            blockRegex()
+                .replace(content, listOf(BEGIN_MARKER, generated, END_MARKER).joinToString("\n\n"))
     }
 }

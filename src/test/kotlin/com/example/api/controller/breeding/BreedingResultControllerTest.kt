@@ -410,7 +410,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
 
         @Test
         fun `種付の type が欠けると 400 が返ること`() {
-            val body = validBody.replace("\"type\": \"OVERSEAS\",", "")
+            val body = validBody.replace(""""type": "OVERSEAS",""", "")
 
             tester
                 .post()
