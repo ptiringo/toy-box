@@ -213,11 +213,29 @@ git switch -c claude/refactor-<slug>-"$(TZ=Asia/Tokyo date +%F)" origin/main
 ### 7. `check` を緑にする
 
 ```bash
-./gradlew check
+./gradlew check > /tmp/check.log 2>&1; echo "exit=$?"
 ```
 
-終了コードと所要時間を控える（PR 本文に書く）。赤なら原因を直す。直せなければ、変更を捨てて PR を出さずに
-終える。
+終了コードと所要時間を控える（PR 本文に書く）。ログはリポジトリの外（`/tmp`）に置き、コミットに混ぜない。
+
+赤なら、まず**依存の取得で落ちたのか**を見分ける。`/tmp/check.log` に次のどれかがあれば、コードではなく取得の失敗。
+
+- `Could not resolve` / `Could not find` / `Could not download` / `Could not GET`
+- 取得先（`repo.maven.apache.org` / `plugins.gradle.org` 等）の URL と、`404` などの HTTP ステータス
+
+クラウドの環境では、Maven Central の jar や pom の取得が、ときどき 404 で失敗する（#1117。同じ URL が別の
+実行では 200 を返す）。Gradle は 404 を「存在しない」と受け取り、その場ではやり直さない。そのため、次のように
+扱う。
+
+- 依存の取得で落ちたときは、1 分ほど待ってから `./gradlew check` を回し直す。**回し直しは 3 回まで**。
+  取れた jar は同じセッションのキャッシュ（`~/.gradle/caches`）に残るので、回すたびに前へ進む
+- `--offline` は付けない。セッションの初めにキャッシュが空なので、効かない
+- 回し直して緑になったら、PR 本文の検証の結果に「依存の取得で N 回落ち、回し直して通った」と、落ちた
+  座標（`group:name:version`）を書く
+- 3 回回し直しても依存の取得で落ちるなら、変更を捨てて PR を出さずに終える。セッションの最後の報告に、
+  落ちた座標と URL、HTTP ステータスを書く
+
+依存の取得以外で赤なら、原因を直す。直せなければ、変更を捨てて PR を出さずに終える。
 
 ### 8. 名指しでコミットする
 
