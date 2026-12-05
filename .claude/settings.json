@@ -21,8 +21,14 @@
     "docker-skills@docker": true,
     "gradle-skills@gradle-skills": true
   },
+  "env": {
+    "CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT": "local-readonly@ptiringo-toy-box.iam.gserviceaccount.com",
+    "GOOGLE_IMPERSONATE_SERVICE_ACCOUNT": "local-readonly@ptiringo-toy-box.iam.gserviceaccount.com"
+  },
   "permissions": {
     "deny": [
+      "Bash(gcloud * --impersonate-service-account*)",
+      "Bash(gcloud * --account*)",
       "Bash(gcloud * deploy *)",
       "Bash(gcloud * delete *)",
       "Bash(gcloud projects delete *)",
