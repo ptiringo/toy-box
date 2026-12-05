@@ -1,6 +1,6 @@
 # 0036. Claude Code からの GCP 操作ガードレールを permissions + 最小権限 SA で構成する
 
-- Status: Accepted
+- Status: Accepted（impersonation の適用範囲と「明示的な昇格」は [ADR-0097](0097-impersonation-for-claude-sessions-only.md) で改めた）
 - Date: 2026-06-28
 - Deciders: Matsui
 

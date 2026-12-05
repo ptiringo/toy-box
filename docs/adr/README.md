@@ -45,7 +45,7 @@
 | [0033](0033-defer-production-db-selection.md) | 本番 DB プロダクトの選定を遅延し、当面ランタイムは H2 据え置きで進める | Superseded by [0044](0044-adopt-prisma-postgres-for-production-db.md) |
 | [0034](0034-adopt-tfctl-cli.md) | HCP Terraform 操作 CLI として tfctl を採用する | Accepted |
 | [0035](0035-mcp-interface-adapter.md) | REST と並ぶ MCP インターフェースアダプタを adapter リングに追加する | Accepted |
-| [0036](0036-gcp-operation-guardrails.md) | Claude Code からの GCP 操作ガードレールを permissions + 最小権限 SA で構成する | Accepted |
+| [0036](0036-gcp-operation-guardrails.md) | Claude Code からの GCP 操作ガードレールを permissions + 最小権限 SA で構成する | Accepted（impersonation の適用範囲と昇格は [0097](0097-impersonation-for-claude-sessions-only.md) で改めた） |
 | [0037](0037-devcontainer-egress-firewall.md) | devcontainer の egress を firewall で default-deny + 許可リストに制限する | Accepted |
 | [0038](0038-inspection-subdomain-aggregate.md) | 審査（個体識別・親子判定）を独立集約とし識別子の出所を審査側へ一本化する | Accepted |
 | [0039](0039-e2e-api-tests-with-karate.md) | ブラックボックス API E2E テストに Karate を採用する | Superseded by ADR-0056 |
@@ -106,3 +106,4 @@
 | [0094](0094-prisma-usage-monitoring-via-management-api.md) | 本番 DB の operations の使用量を Management API で毎日見て、閾値で Issue を立てる | Accepted |
 | [0095](0095-periodic-refactor-via-routines.md) | 意味の劣化を、routines の週次実行が出す小さなリファクタリング PR で直し続ける | Accepted |
 | [0096](0096-no-github-projects-from-cloud-sessions.md) | クラウドのセッションからは GitHub Project を操作せず、REST で済む操作だけを任せる | Accepted |
+| [0097](0097-impersonation-for-claude-sessions-only.md) | viewer SA への impersonation を Claude Code セッションだけに掛ける | Accepted |
