@@ -59,7 +59,7 @@ resource "google_monitoring_alert_policy" "human_admin_activity" {
       正規の変更ルートは GitHub Actions（deployer@）と HCP Terraform run（tfc-service-account@）で、
       どちらも principal はサービスアカウントになります。この通知が出たということは、次のどちらかです。
 
-      - owner へ昇格してローカルから直接変更した（CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT を外した）
+      - 人が owner のままローカルの gcloud 等から直接変更した
       - Google Cloud Console から操作した
 
       意図した作業なら対応は不要です。心当たりがなければ、次で「誰が・何を」を確認してください。
