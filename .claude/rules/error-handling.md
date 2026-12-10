@@ -51,7 +51,7 @@ fun register(
     @Parameter(description = "操作対象の世界のID") @PathVariable worldId: UUID,
     @Parameter(hidden = true) @CurrentActor actor: Actor,
     @RequestBody request: RegisterJockeyRequest,
-): RegisterJockeyResponse {
+): JockeyResponse {
     val jockey = registerJockey(actor, command).mapError { it.toProblemDetail() }.orThrowProblem()
     return jockey.toResponse()
 }
