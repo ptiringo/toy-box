@@ -11,7 +11,9 @@
 type = "1password"
 
 [secrets]
-# 現状、リポジトリ管理下で定義しているシークレットはない。
-# GitHub MCP は OAuth 認証へ移行したため PAT の env 補間は不要になった（CLAUDE.md「MCP サーバー設定」参照）。
-# 将来 GCP 認証情報などを扱う場合は、ここに op:// 参照を追加する（実トークンはここには入れない）。
+# 実トークンはここに入れず、op:// 参照だけを書く。
 # 例: SOME_TOKEN = { provider = "onepass", value = "op://<vault>/<item>/<field>", description = "..." }
+
+# HCP Terraform の読み取り用 MCP サーバ（.mcp.json の hcp-terraform）が使う API トークン。
+# 起動時に `fnox exec --` が env へ展開し、docker の `-e TFE_TOKEN` でコンテナへ渡す（ADR-0098）。
+TFE_TOKEN = { provider = "onepass", value = "op://development/toy-box-hcp-terraform-mcp/credential", description = "HCP Terraform API token for the read-only hcp-terraform MCP server" }

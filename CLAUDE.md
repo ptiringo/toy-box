@@ -70,7 +70,7 @@ Issue の優先度は **GitHub Projects（`toy-box` = Project #4）の `Priority
 
 ## MCP サーバー設定
 
-必要な MCP は各自が `/plugin` 等でアドホックに入れず、**リポジトリ管理の設定ファイルに宣言**して共有する（[ADR-0003](docs/adr/0003-consolidate-mcp-config-in-repo.md)）。Claude Code 用は `.mcp.json`（採用は `context7`＝ライブラリ最新ドキュメント参照 / `terraform`＝レジストリ・プロバイダ参照）、VS Code・Copilot 用は `.vscode/mcp.json`（別フォーマットで併存。共通 MCP は両者を同期する）。`.mcp.json` を唯一の出所とし、グローバル設定や `/plugin` で同名サーバーを二重定義しない。
+必要な MCP は各自が `/plugin` 等でアドホックに入れず、**リポジトリ管理の設定ファイルに宣言**して共有する（[ADR-0003](docs/adr/0003-consolidate-mcp-config-in-repo.md)）。Claude Code 用は `.mcp.json`（採用は `context7`＝ライブラリ最新ドキュメント参照 / `terraform`＝レジストリ・プロバイダ参照 / `hcp-terraform`＝HCP Terraform の run・plan の読み取り専用。トークンは fnox で渡し、書き込み系の道具は登録しない。[ADR-0098](docs/adr/0098-hcp-terraform-read-only-mcp.md)）、VS Code・Copilot 用は `.vscode/mcp.json`（別フォーマットで併存。共通 MCP は両者を同期する）。`.mcp.json` を唯一の出所とし、グローバル設定や `/plugin` で同名サーバーを二重定義しない。
 
 同じ方針で、**Claude Code の LSP プラグインは `.claude/settings.json` の `enabledPlugins` に宣言**する（`kotlin-lsp@claude-plugins-official`。要求バイナリは mise が供給。LSP はゲート（detekt / ArchUnit / `check`）を置き換えない補助。[ADR-0046](docs/adr/0046-adopt-kotlin-lsp-plugin.md)）。Docker 公式スキル集も同じく `extraKnownMarketplaces`（`docker/skills`、タグ固定）＋ `enabledPlugins`（`docker-skills@docker`）で宣言する。スキルの助言よりリポジトリの既存方針（本番イメージは Dockerfile ではなく `bootBuildImage`）を優先する（[ADR-0084](docs/adr/0084-adopt-docker-skills-plugin.md)）。Gradle 公式スキル集も同形（`gradle/gradle-skills`、タグ固定＋ `gradle-skills@gradle-skills`）。`gradle-best-practices` は指摘を人が選り分ける単発監査として使い、単一モジュール構成などの既存方針を優先する（[ADR-0085](docs/adr/0085-adopt-gradle-skills-plugin.md)）。
 
@@ -80,7 +80,7 @@ Issue の優先度は **GitHub Projects（`toy-box` = Project #4）の `Priority
 
 ## シークレット管理（fnox + 1Password）
 
-ローカル開発のシークレットは平文で shell profile に `export` せず、**1Password に保管＋必要時だけ `fnox exec -- <command>` で env へ展開**する（`fnox.toml` は `op://` 参照のみで秘密を含まずコミット可。現状 `[secrets]` は空）。選定経緯は [ADR-0004](docs/adr/0004-secrets-fnox-1password.md)、運用手順・前提セットアップは **`.claude/rules/secrets.md`**（`fnox.toml` / `mise.toml` 編集時にロード）。
+ローカル開発のシークレットは平文で shell profile に `export` せず、**1Password に保管＋必要時だけ `fnox exec -- <command>` で env へ展開**する（`fnox.toml` は `op://` 参照のみで秘密を含まずコミット可。現状は `hcp-terraform` MCP の `TFE_TOKEN` のみ）。選定経緯は [ADR-0004](docs/adr/0004-secrets-fnox-1password.md)、運用手順・前提セットアップは **`.claude/rules/secrets.md`**（`fnox.toml` / `mise.toml` 編集時にロード）。
 
 ## API（OpenAPI・エラー・Actuator）
 

@@ -1,6 +1,6 @@
 # 0034. HCP Terraform 操作 CLI として tfctl を採用する
 
-- Status: Accepted
+- Status: Accepted（一部 [ADR-0098](0098-hcp-terraform-read-only-mcp.md) で改訂）
 - Date: 2026-06-27
 - Deciders: Matsui
 

@@ -5,7 +5,7 @@ paths:
 
 # インフラストラクチャ（Terraform）規約
 
-`infra/` ディレクトリに Terraform 構成を管理する。HCP Terraform（旧 Terraform Cloud）をバックエンドとして使用する。レジストリ／プロバイダ情報の参照は `terraform` MCP、run / variable / workspace の操作は `tfctl` CLI と棲み分ける（[ADR-0034](../../docs/adr/0034-adopt-tfctl-cli.md)）。
+`infra/` ディレクトリに Terraform 構成を管理する。HCP Terraform（旧 Terraform Cloud）をバックエンドとして使用する。レジストリ／プロバイダ情報の参照は `terraform` MCP、run / plan / workspace の読み取りは `hcp-terraform` MCP（読み取り専用）、PR の speculative run の検索・属性の差分・操作は `tfctl` CLI と棲み分ける（[ADR-0034](../../docs/adr/0034-adopt-tfctl-cli.md) / [ADR-0098](../../docs/adr/0098-hcp-terraform-read-only-mcp.md)。手順はスキル `hcp-run-inspect`）。
 
 ## ディレクトリ構成
 

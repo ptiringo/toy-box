@@ -9,7 +9,9 @@ paths:
 
 ローカル開発で必要なシークレットは、平文で `~/.zshrc` 等に `export` せず、**暗号化保管／外部参照＋必要時だけ環境変数へ展開**する。仕組みは mise で管理する [fnox](https://fnox.jdx.dev/)（mise 作者 jdx 製）で統一する。
 
-**現状、リポジトリ管理下で定義しているシークレットはない**（`fnox.toml` の `[secrets]` は空）。GitHub 操作は `gh` CLI で行う方針（[ADR-0001](../../docs/adr/0001-drop-github-mcp-use-gh-cli.md)）のため fnox での PAT 管理は不要。本ファイルは、将来 GCP 認証情報など別シークレットを扱う際の**運用規約**として維持する。
+現在定義しているシークレットは **`TFE_TOKEN`（HCP Terraform の API トークン）だけ**で、使い手は読み取り専用の MCP サーバ `hcp-terraform`（`.mcp.json`）である。`.mcp.json` が `fnox exec -- docker run -e TFE_TOKEN ...` で起動するので、手で展開する場面は無い（[ADR-0098](../../docs/adr/0098-hcp-terraform-read-only-mcp.md)）。GitHub 操作は `gh` CLI の自前認証（[ADR-0001](../../docs/adr/0001-drop-github-mcp-use-gh-cli.md)）、tfctl は `tfctl auth login` の自前ストア（[ADR-0034](../../docs/adr/0034-adopt-tfctl-cli.md)）に委ねるので、どちらも fnox の対象外。
+
+`TFE_TOKEN` には、HCP の User Settings → Tokens で発行した user token を 1Password に保存して使う（アイテム種別「API 認証情報」なら `credential` フィールドに入る）。参照先は `fnox.toml` の `TFE_TOKEN` を見る。自分の vault で別の場所に置くなら、`fnox.toml` は書き換えず、gitignore 済みの `fnox.local.toml` に同じキーで `op://` 参照を書いて上書きする（どのファイルが効いているかは `fnox list --sources`）。HCP 上の権限は発行者と同じなので、書き込みを防いでいるのは MCP 側で書き込み系の道具を登録しないことだけである。有効期限を付けて発行し、切れたら 1Password 側の値だけ差し替える（`fnox.toml` は変えない）。
 
 ## バックエンド: 1Password（案C）
 
@@ -77,5 +79,5 @@ eval "$(fnox activate zsh)"
 ## 関連ファイル
 
 - `mise.toml` — fnox をツールとして管理
-- `fnox.toml` — プロバイダ定義とシークレット参照（`op://`）。現状 `[secrets]` は空
+- `fnox.toml` — プロバイダ定義とシークレット参照（`op://`）。現状は `TFE_TOKEN` のみ
 - `.claude/settings.local.json` — サンドボックス設定

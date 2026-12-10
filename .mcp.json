@@ -11,7 +11,24 @@
         "run",
         "-i",
         "--rm",
-        "hashicorp/terraform-mcp-server:1.0.0"
+        "hashicorp/terraform-mcp-server:1.4.1",
+        "--toolsets=registry"
+      ]
+    },
+    "hcp-terraform": {
+      "type": "stdio",
+      "command": "fnox",
+      "args": [
+        "exec",
+        "--",
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "TFE_TOKEN",
+        "hashicorp/terraform-mcp-server:1.4.1",
+        "--tools=whoami,list_terraform_orgs,list_terraform_projects,get_project,list_workspaces,get_workspace_details,read_workspace_tags,list_runs,get_run_details,get_run_comments,get_plan_details,get_plan_logs,get_apply_details,get_apply_logs,list_workspace_variables,list_variable_sets"
       ]
     }
   }

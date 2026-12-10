@@ -43,7 +43,7 @@
 | [0031](0031-lightweight-cqrs-read-model.md) | 読み取りを集約非経由の Read Model 経路で実装する（軽量 CQRS / L2・レイヤー先） | Accepted |
 | [0032](0032-sql-lint-squawk-sqlfluff.md) | SQL lint に squawk + sqlfluff を採用する | Accepted |
 | [0033](0033-defer-production-db-selection.md) | 本番 DB プロダクトの選定を遅延し、当面ランタイムは H2 据え置きで進める | Superseded by [0044](0044-adopt-prisma-postgres-for-production-db.md) |
-| [0034](0034-adopt-tfctl-cli.md) | HCP Terraform 操作 CLI として tfctl を採用する | Accepted |
+| [0034](0034-adopt-tfctl-cli.md) | HCP Terraform 操作 CLI として tfctl を採用する | Accepted（一部 [0098](0098-hcp-terraform-read-only-mcp.md) で改訂） |
 | [0035](0035-mcp-interface-adapter.md) | REST と並ぶ MCP インターフェースアダプタを adapter リングに追加する | Accepted |
 | [0036](0036-gcp-operation-guardrails.md) | Claude Code からの GCP 操作ガードレールを permissions + 最小権限 SA で構成する | Accepted（impersonation の適用範囲と昇格は [0097](0097-impersonation-for-claude-sessions-only.md) で改めた） |
 | [0037](0037-devcontainer-egress-firewall.md) | devcontainer の egress を firewall で default-deny + 許可リストに制限する | Accepted |
@@ -107,3 +107,4 @@
 | [0095](0095-periodic-refactor-via-routines.md) | 意味の劣化を、routines の週次実行が出す小さなリファクタリング PR で直し続ける | Accepted |
 | [0096](0096-no-github-projects-from-cloud-sessions.md) | クラウドのセッションからは GitHub Project を操作せず、REST で済む操作だけを任せる | Accepted |
 | [0097](0097-impersonation-for-claude-sessions-only.md) | viewer SA への impersonation を Claude Code セッションだけに掛ける | Accepted |
+| [0098](0098-hcp-terraform-read-only-mcp.md) | HCP Terraform の run / plan を読み取り専用の MCP で読む（PR の run 探しと属性の差分は tfctl のまま） | Accepted |
