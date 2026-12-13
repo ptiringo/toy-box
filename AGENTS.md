@@ -84,7 +84,7 @@ Issue の優先度は **GitHub Projects（`toy-box` = Project #4）の `Priority
 
 ## MCP サーバー設定
 
-必要な MCP は各自が `/plugin` 等でアドホックに入れず、**リポジトリ管理の設定ファイルに宣言**して共有する（[ADR-0003](docs/adr/0003-consolidate-mcp-config-in-repo.md)）。Claude Code 用は `.mcp.json`（採用は `context7`＝ライブラリ最新ドキュメント参照 / `terraform`＝レジストリ・プロバイダ参照）、VS Code・Copilot 用は `.vscode/mcp.json`（別フォーマットで併存。共通 MCP は両者を同期する）。`.mcp.json` を唯一の出所とし、グローバル設定や `/plugin` で同名サーバーを二重定義しない。
+必要な MCP は各自が `/plugin` 等でアドホックに入れず、**リポジトリ管理の設定ファイルに宣言**して共有する（[ADR-0003](docs/adr/0003-consolidate-mcp-config-in-repo.md)）。Claude Code 用は `.mcp.json`（採用は `context7`＝ライブラリ最新ドキュメント参照 / `terraform`＝レジストリ・プロバイダ参照）、VS Code・Copilot 用は `.vscode/mcp.json`（別フォーマットで併存。共通 MCP の接続先を同期する）。Codex 用は [プロジェクト設定](.codex/config.toml) に同じ2サーバーを宣言し、[ローカル開発手順](docs/codex-local.md) で疎通を確認する。`.mcp.json` を唯一の出所とし、グローバル設定や `/plugin` で同名サーバーを二重定義しない。
 
 同じ方針で、**Claude Code の LSP プラグインは `.claude/settings.json` の `enabledPlugins` に宣言**する（`kotlin-lsp@claude-plugins-official`。要求バイナリは mise が供給。LSP はゲート（detekt / ArchUnit / `check`）を置き換えない補助。[ADR-0046](docs/adr/0046-adopt-kotlin-lsp-plugin.md)）。Docker 公式スキル集も同じく `extraKnownMarketplaces`（`docker/skills`、タグ固定）＋ `enabledPlugins`（`docker-skills@docker`）で宣言する。スキルの助言よりリポジトリの既存方針（本番イメージは Dockerfile ではなく `bootBuildImage`）を優先する（[ADR-0084](docs/adr/0084-adopt-docker-skills-plugin.md)）。Gradle 公式スキル集も同形（`gradle/gradle-skills`、タグ固定＋ `gradle-skills@gradle-skills`）。`gradle-best-practices` は指摘を人が選り分ける単発監査として使い、単一モジュール構成などの既存方針を優先する（[ADR-0085](docs/adr/0085-adopt-gradle-skills-plugin.md)）。
 

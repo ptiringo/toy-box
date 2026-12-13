@@ -9,7 +9,11 @@ description: Use when checking a Terraform plan/run in HCP Terraform via tfctl �
 
 toy-box の infra は HCP Terraform（org `ptiringo-tech` / workspace `toy-box`。`infra/terraform.tf`）で実行される。PR の plan 結果や run の状態を **tfctl の読み取り操作**で確認する手順。
 
-## 前提
+## Codex のローカルセッション
+
+plan の状態と件数は [読み取り用の手順](../../../docs/codex-local.md#gcp-と-hcp-の参照) に沿って `scripts/codex-hcp-plan.sh <commit>` で確認する。
+
+## 前提（Claude Code）
 
 - tfctl は **Bash sandbox の外**で実行する必要がある（sandbox 内だと HCP API が TLS 検証エラー `OSStatus -26276` で失敗）。ローカル設定で tfctl を sandbox 除外しておく（gh と同じ扱い）。
 - `tfctl auth login` 済みであること（`tfctl get workspaces -o ptiringo-tech` が通れば OK）。

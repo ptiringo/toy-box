@@ -25,7 +25,7 @@ source "$script_dir/lib/stop-hook-dedup.sh"
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$repo_root" || exit 0
 
-if ! git diff HEAD --name-only 2>/dev/null | grep -qE '\.(kt|kts|java)$'; then
+if ! has_changes_for '*.kt' '*.kts' '*.java'; then
     exit 0
 fi
 

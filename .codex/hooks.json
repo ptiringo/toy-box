@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(apply_patch|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && mise exec -- python3 scripts/codex-post-edit.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && TOY_BOX_STOP_STATE_DIR=.gradle/toy-box-hooks mise exec -- .claude/hooks/stop-kotlin-quality.sh",
+            "timeout": 600
+          },
+          {
+            "type": "command",
+            "command": "cd \"$(git rev-parse --show-toplevel)\" && TOY_BOX_STOP_STATE_DIR=.gradle/toy-box-hooks mise exec -- .claude/hooks/stop-terraform-validate.sh",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

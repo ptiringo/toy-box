@@ -19,7 +19,7 @@ repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$repo_root" || exit 0
 
 # HEAD との差分に infra/*.tf が含まれない場合はスキップ
-if ! git diff HEAD --name-only 2>/dev/null | grep -qE '^infra/.*\.tf$'; then
+if ! has_changes_for 'infra/*.tf'; then
     exit 0
 fi
 
