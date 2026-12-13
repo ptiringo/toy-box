@@ -6,7 +6,7 @@
 
 | 対象 | 出所 |
 | --- | --- |
-| 全体方針・開発コマンド・ツール管理 | [CLAUDE.md](../CLAUDE.md) |
+| 全体方針・開発コマンド・ツール管理 | [AGENTS.md](../AGENTS.md) |
 | 領域別の規約（アーキテクチャ / テスト / API 設計 / エラー / マイグレーション / Terraform 等） | [.claude/rules/](../.claude/rules/) |
 | 決定の経緯 | [docs/adr/](../docs/adr/) |
 | ツールとそのバージョン | [mise.toml](../mise.toml) |

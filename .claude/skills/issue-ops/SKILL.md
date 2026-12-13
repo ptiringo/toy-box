@@ -6,7 +6,7 @@ description: toy-box で GitHub Issue を扱うときの操作手順集。次に
 # issue-ops（toy-box の Issue 操作手順）
 
 toy-box の Issue は **GitHub Projects #4（owner: ptiringo）** の `Priority` / `Status` single-select カスタムフィールドで
-管理する（ラベルではない。ADR-0011 / CLAUDE.md「優先度管理」）。常時ロードの CLAUDE.md には *守るべきルール*
+管理する（ラベルではない。ADR-0011 / AGENTS.md「優先度管理」）。常時ロードの AGENTS.md には *守るべきルール*
 だけを置き、*操作のやり方*（ID・jq・確認手順）はこのスキルに集約する。
 
 - 優先度語彙: `P1: 今すぐ` / `P2: 近いうち` / `P3: いずれ` / `P4: 探索・保留`。
@@ -96,7 +96,7 @@ comm -13 $S/notdone.txt $S/open.txt   # OPEN なのに一覧に無い ＝ limit 
 
 ## B. Issue を新規作成する（→ Project 追加 → 優先度設定まで 1 セット）
 
-**CLAUDE.md のルール: 作成した Issue は必ず Project #4 に追加し、Priority を設定する**（未定でも Project には入れる）。
+**AGENTS.md のルール: 作成した Issue は必ず Project #4 に追加し、Priority を設定する**（未定でも Project には入れる）。
 作成だけで止めない。手順:
 
 > 作業の締め（PR マージ後）に「何を起票し何を既存 Issue へコメントするか」を棚卸しする工程は
