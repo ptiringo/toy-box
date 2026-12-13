@@ -40,6 +40,21 @@ mise bootstrap      # mise.toml 記載のツールを導入し、続けて Git �
 
 mise を活性化済みのシェル（または Claude Code セッション）では Gradle を直接実行できます。詳細は CLAUDE.md「ツール管理」を参照。
 
+### Codex のローカル worktree
+
+Codex 向けの作業手順は [AGENTS.md](AGENTS.md) を参照してください。新しい worktree では、信頼するチェックアウトのルートで `mise trust` を実行してから、Codex がコマンドを実行する環境で次を確認します。
+
+```bash
+mise exec java -- java -version
+docker info --format '{{.ServerVersion}}'
+mise exec java -- ./gradlew check --no-daemon
+```
+
+JDK 25 は mise が供給します。すでに mise を活性化済みなら、Gradle Wrapper を直接実行できます。
+`check` のテストは Testcontainers が PostgreSQL を起動するため、Docker を起動し、Codex のコマンドから Docker ソケットにアクセスできることを確認してください。ホストの端末では動く場合でも、Codex 側で mise の状態ディレクトリへの書き込み、Gradle のキャッシュや依存取得、Docker 接続に実行許可が必要なことがあります。
+
+フロントを実テナントで動かす場合は、worktree に `frontend/.env.local` があることを確認し、必要なら [フロントエンドの手順](frontend/README.md#セットアップ) に沿って作成してください。Playwright の E2E は Firebase Auth Emulator を使用します。
+
 ### Dev Container（再現可能な開発環境）
 
 ローカルへの個別セットアップの代わりに、[Dev Container](https://containers.dev/)（`.devcontainer/`）でも開発環境を立ち上げられます。**IntelliJ IDEA（JetBrains Gateway / Dev Containers 連携）を主シナリオ**とし、VS Code / GitHub Codespaces からも利用できます。
