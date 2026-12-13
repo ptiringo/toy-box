@@ -4,13 +4,16 @@
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 
 
 def git_paths(*args):
-    output = subprocess.check_output(["git", *args, "-z"])
+    # 秘密ファイルは Git の差分取得時点から除外する。
+    excludes = [":(exclude,glob)**/" + name for name in (".env", ".env.local", ".env.*.local")]
+    output = subprocess.check_output(["git", *args, "-z", "--", ".", *excludes])
     return {Path(os.fsdecode(name)) for name in output.split(b"\0") if name}
 
 
@@ -19,8 +22,6 @@ def file_snapshot():
     paths.update(git_paths("ls-files", "--others", "--exclude-standard"))
     files = {}
     for path in paths:
-        if path.name in {".env", ".env.local"} or path.match(".env.*.local"):
-            continue
         if path.is_symlink() or not path.is_file():
             continue
         stat = path.stat()
@@ -50,6 +51,11 @@ def main():
     files = file_snapshot()
     if files == previous:
         return 0
+
+    # 共有フックは jq が無いと何も検査せず成功する。
+    if not shutil.which("jq"):
+        print("編集後の検査に必要な jq が見つかりません。", file=sys.stderr)
+        return 2
 
     failed = False
     for name, signature in files.items():

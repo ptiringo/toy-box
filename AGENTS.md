@@ -116,6 +116,8 @@ Issue の優先度は **GitHub Projects（`toy-box` = Project #4）の `Priority
 
 ## Google Cloud 操作のガードレール
 
+Codex は [ローカル開発手順](docs/codex-local.md#gcp-と-hcp-の参照) に従い、GCP は viewer SA、HCP の plan は Read 専用の資格情報で参照する。認証主体を切り替えず、直接の deploy / apply は行わない。`.env`・`.env.local`・`.env.*.local` は読み書きしない。
+
 Claude Code から GCP を触るときは、変更・削除・課金を伴う操作を deny（CI/HCP 専用）/ ask（確認強制）で抑え、Claude Code セッションは最小権限 viewer SA の impersonation で読み取りに限定する（人の対話シェルには掛けない。[ADR-0097](docs/adr/0097-impersonation-for-claude-sessions-only.md)）。強制の実体は `.claude/settings.json` の permissions で、語彙・手順は `.claude/rules/gcp-guardrails.md`、決定経緯は [ADR-0036](docs/adr/0036-gcp-operation-guardrails.md)。**変更系は正規ルート（アプリ deploy は GitHub Actions、infra apply は HCP Terraform run）に寄せる**。予防をすり抜けた変更は事後に検知する（Admin Activity ログと、正規ルート外の変更を知らせるアラート。[ADR-0078](docs/adr/0078-audit-via-admin-activity-detect-only.md)）。
 
 ## インフラストラクチャ（Terraform）

@@ -11,7 +11,8 @@ export TFCTL_SKIP_MIGRATE=1
 trap 'rm -r -- "$TFCTL_CONFIG_DIR"' EXIT
 
 workspace=$(tfctl api /organizations/ptiringo-tech/workspaces/toy-box --jq '
-  .data | select(.attributes.permissions."can-update" == false
+  .data | select(.attributes.permissions."can-read-run" == true
+             and .attributes.permissions."can-update" == false
              and .attributes.permissions."can-queue-apply" == false
              and .attributes.permissions."can-queue-run" == false) | .id')
 if [[ ! "$workspace" =~ ^ws-[[:alnum:]]+$ ]]; then
@@ -25,5 +26,9 @@ if [[ -z "$plans" ]]; then
     exit 0
 fi
 while IFS= read -r plan; do
+    if [[ ! "$plan" =~ ^plan-[[:alnum:]]+$ ]]; then
+        echo "plan ID を確認できませんでした。" >&2
+        exit 1
+    fi
     tfctl api "/plans/$plan" --jq '.data | {id, status:.attributes.status, add:.attributes."resource-additions", change:.attributes."resource-changes", destroy:.attributes."resource-destructions"}'
 done <<< "$plans"
