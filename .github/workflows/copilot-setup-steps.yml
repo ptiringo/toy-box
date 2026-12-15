@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up mise
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         # MISE_ENV=ci はジョブの env で与える（理由は上の env ブロックのコメント）。
         with:
           # `mise install` の代わりに `mise bootstrap` を走らせ、[tools] の導入に続けて
