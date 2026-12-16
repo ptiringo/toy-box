@@ -40,8 +40,8 @@ Kotlin の型や参照エラーを編集途中で確かめるには `mise exec j
 
 [プロジェクト設定](../.codex/config.toml) は Codex のシェルで gcloud と Google provider の viewer SA impersonation を指定する。人のシェルで認証を済ませ、Codex で `gcloud projects describe ptiringo-toy-box --format='value(projectId)'` を実行して viewer SA の警告と成功を確認する。アプリ deploy は GitHub Actions、infra apply は HCP run で行う。[GCP 操作規約](../.claude/rules/gcp-guardrails.md)
 
-HCP の plan 確認には toy-box workspace の **Read 権限**を持つトークンを用意し、`TOY_BOX_HCP_READ_TOKEN` として [fnox](../.claude/rules/secrets.md) などで必要なプロセスに渡す。`scripts/codex-hcp-plan.sh <commit>` は run の参照が可能で、workspace の更新・run 開始・apply が不可の場合に、そのコミットの plan の状態と変更件数を返す。認証情報は個人のシークレット管理に置く。
+HCP Terraform は Claude Code と同じ `tfctl auth login` の認証を使う（[ADR-0034](adr/0034-adopt-tfctl-cli.md)）。ログイン済みなら追加設定は不要。未認証の場合は開発者が端末で `tfctl auth login` を実行する。Codex で `tfctl get workspaces -o ptiringo-tech` に `toy-box` が表示されることを確認し、[hcp-run-inspect](../.claude/skills/hcp-run-inspect/SKILL.md) に沿って run の状態や plan の変更件数を取得する。
 
-Codex の [コマンドルール](../.codex/rules/cloud.rules) は sandbox 外での直接実行に適用される。引数の並びやシェルでのラップによって照合範囲が変わるため、API へのアクセスは viewer SA と HCP Read 資格情報で制限する。認証主体を差し替えるフラグや個人の書き込み用トークンを使用しない。
+共用の認証にはログインしたユーザーの権限がある。run / plan の確認には `tfctl get`、`tfctl run status`、`tfctl api` の GET だけを使う。Codex の [コマンドルール](../.codex/rules/cloud.rules) は sandbox 外での直接実行に適用される。引数の並びやシェルでのラップによって照合範囲が変わるため、コマンドを直接実行し、許可時に対象と操作を確認する。
 
 `toy-box` 権限プロファイルは workspace の `.env`・`.env.local`・`.env.*.local` の読み書きを制限する。Codex の `/status` で適用中のプロファイルを確認する。個人の旧 `sandbox_mode` 設定や管理ポリシーで別プロファイルが適用される場合は、その設定側で同じ制限を有効にする。sandbox 外で実行するコマンドはこのファイル制限の対象外なので、許可するコマンドの入力を確認する。

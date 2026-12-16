@@ -9,15 +9,11 @@ description: Use when checking a Terraform plan/run in HCP Terraform via tfctl �
 
 toy-box の infra は HCP Terraform（org `ptiringo-tech` / workspace `toy-box`。`infra/terraform.tf`）で実行される。PR の plan 結果や run の状態を **tfctl の読み取り操作**で確認する手順。
 
-## Codex のローカルセッション
+## 前提（Claude Code・Codex 共通）
 
-plan の状態と件数は [読み取り用の手順](../../../docs/codex-local.md#gcp-と-hcp-の参照) に沿って `scripts/codex-hcp-plan.sh <commit>` で確認する。
-
-## 前提（Claude Code）
-
-- tfctl は **Bash sandbox の外**で実行する必要がある（sandbox 内だと HCP API が TLS 検証エラー `OSStatus -26276` で失敗）。ローカル設定で tfctl を sandbox 除外しておく（gh と同じ扱い）。
-- `tfctl auth login` 済みであること（`tfctl get workspaces -o ptiringo-tech` が通れば OK）。
-- ここで使うのは読み取り（`tfctl get` / `tfctl api`（GET）/ `tfctl run status`）。`tfctl run start` / `variable import` / `create` / `api`（変更）は変更系で確認（ask）が入る（[ADR-0036](../../../docs/adr/0036-gcp-operation-guardrails.md)、運用は `.claude/rules/gcp-guardrails.md`）。tfctl 採用の経緯は [ADR-0034](../../../docs/adr/0034-adopt-tfctl-cli.md)。
+- 開発者が端末で行った `tfctl auth login` の認証を共用する（[ADR-0034](../../../docs/adr/0034-adopt-tfctl-cli.md)）。`tfctl get workspaces -o ptiringo-tech` で `toy-box` が見えれば準備完了。
+- run / plan の確認は `tfctl get`、`tfctl run status`、`tfctl api`（GET）に限る。ログインしたユーザーに変更権限があっても、run の開始や設定変更は行わない。
+- sandbox 内で HCP API への接続や TLS 検証に失敗する場合は、対象の読み取りコマンドを sandbox 外で実行する。実行権限の扱いは [Claude Code の操作規約](../../rules/gcp-guardrails.md) と [Codex のローカル開発手順](../../../docs/codex-local.md#gcp-と-hcp-の参照) を参照。
 
 ## 肝（落とし穴）
 

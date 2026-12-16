@@ -1,4 +1,4 @@
-# sandbox 外へ出る直接実行のルール。API 側でも読み取り専用の資格情報を使う。
+# sandbox 外へ出る直接実行のルール。HCP の run / plan 参照では共用の tfctl 認証で読み取り操作だけを使う。
 prefix_rule(pattern=["terraform", ["apply", "destroy"]], decision="forbidden",
             justification="インフラの適用は HCP Terraform run から行う。",
             match=["terraform apply plan.tfplan", "terraform destroy"])
@@ -10,5 +10,5 @@ prefix_rule(pattern=["gcloud", "storage", "rm"], decision="forbidden")
 
 # 未分類の動詞や先頭にグローバルフラグを置く形式も、権限昇格時は確認する。
 prefix_rule(pattern=[["gcloud", "terraform", "tfctl"]], decision="prompt",
-            justification="対象と認証主体を確認し、読み取りには viewer SA / HCP の Read 権限を使う。",
+            justification="対象と操作を確認する。GCP は viewer SA を使い、HCP の run / plan は tfctl で参照する。",
             match=["tfctl api /runs/run-example", "terraform state mv a b", "gcloud projects describe ptiringo-toy-box"])
