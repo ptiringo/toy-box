@@ -38,7 +38,11 @@ Kotlin + Spring Boot で複数のドメインモデル（競馬・エンター�
 mise bootstrap      # mise.toml 記載のツールを導入し、続けて Git フック（lefthook）を有効化
 ```
 
-mise を活性化済みのシェル（または Claude Code セッション）では Gradle を直接実行できます。詳細は CLAUDE.md「ツール管理」を参照。
+mise を活性化済みのシェル（または Claude Code セッション）では Gradle を直接実行できます。詳細は [AGENTS.md のツール管理](AGENTS.md#ツール管理) を参照してください。
+
+### Codex のローカル worktree
+
+共通の開発規約は [AGENTS.md](AGENTS.md) を参照してください。Codex Desktop ではローカル環境 `toy-box` を選ぶと、worktree の依存と Git フックをセットアップします。CLI のセットアップ、品質フックの有効化、Docker・MCP・GCP／HCP の疎通確認は [Codex のローカル開発](docs/codex-local.md) を参照してください。
 
 ### Dev Container（再現可能な開発環境）
 
@@ -85,7 +89,7 @@ adapter (controller / infrastructure)
 
 ## ドキュメント索引
 
-- **[CLAUDE.md](CLAUDE.md)**: プロジェクト全体の開発ガイド（コマンド・アーキテクチャ・規約・ツール構成）。最も網羅的な一次資料。
+- **[AGENTS.md](AGENTS.md)** はプロジェクト全体の開発ガイドです。Claude Code は `CLAUDE.md` の `@AGENTS.md` で同じガイドを読み込みます。
 - **`.claude/rules/`**: 領域別の詳細規約
   - [architecture.md](.claude/rules/architecture.md) — オニオン 4 リング / ArchUnit 規約
   - [testing.md](.claude/rules/testing.md) — テスト戦略 / Kover カバレッジ運用

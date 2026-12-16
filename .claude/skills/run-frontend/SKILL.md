@@ -1,18 +1,29 @@
 ---
 name: run-frontend
-description: Use when starting or running the toy-box frontend (frontend/ の Vite+React SPA) locally, or driving it in a browser to verify the login/馬一覧 UI. Covers npm run dev, the mandatory .env.local Firebase config (missing it = blank white screen), headless-browser driving, and the full E2E prerequisites (local Postgres + GCP_PROJECT_ID bootRun + 実 Identity Platform テナント). 「フロントを起動」「npm run dev」「画面が真っ白」「ログイン画面が出ない」等が合図。
+description: toy-box のフロントをローカルで起動するとき、ログインから馬一覧までを Playwright と Auth Emulator で確認するとき、実テナントで手動確認するときに使う。「フロントを起動」「npm run dev」「画面が真っ白」「ログイン画面が出ない」等が合図。
 ---
 
 # フロント（Vite+React SPA）をローカル起動・駆動する
 
 `frontend/` の軽量 SPA（#612。Firebase Auth でログイン → `GET /api/worlds/{worldId}/bloodHorses` で馬一覧）を起動して動作確認するレシピ。人間向けの詳細は `frontend/README.md` が出所。ここは「起動して駆動する」ときの要点。
 
-## 起動（UI を出すだけ）
+## 自動 E2E（ログイン → 世界作成 → 馬一覧）
+
+通しの動作確認には [Playwright E2E](../../../frontend/README.md#自動のブラウザ-e2enpm-run-teste2e) を使う。Docker を起動し、リポジトリルートで次を実行する。Codex の [worktree セットアップ](../../../docs/codex-local.md#新しい-worktree) を済ませていれば、依存と Chromium は導入済み。
+
+```bash
+(cd frontend && mise exec java node npm:npm -- npm run test:e2e)
+```
+
+Playwright が Auth Emulator・`bootTestRun`・`vite preview` を起動するので、実テナントも `.env.local` も不要。`.env.e2e` を使う。ローカルでは起動済みのサーバーを再利用するため、手動用のサーバーとポートが重複していないか確認する。
+
+## 実テナントで手動起動
+
+開発者が [セットアップ](../../../frontend/README.md#セットアップ) に従って `frontend/.env.local` を用意する。エージェントはこのファイルを読み書きしない。
 
 ```bash
 cd frontend
-npm install                  # 初回のみ
-cp .env.example .env.local   # 実 Identity Platform テナントの Firebase Web config で値を埋める
+npm ci                       # 依存が未導入の場合
 npm run dev                  # http://localhost:5173（/api/* を :8080 へ proxy）
 ```
 
@@ -24,13 +35,7 @@ Node は `mise.toml` の `node`（`mise install` で入る）。
 
 ## ブラウザで駆動して確認する
 
-`chromium-cli` / `playwright` は未インストール。macOS なら OS の Chrome を headless で叩き、JS 実行後の DOM を取って root の中身を見る:
-
-```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless=new --disable-gpu --no-sandbox --dump-dom \
-  --virtual-time-budget=8000 http://localhost:5173/ | grep -oE '<div id="root">.*'
-```
+ブラウザで `http://localhost:5173/` を開き、JavaScript 実行後の表示を確認する。
 
 - root が空（`<div id="root"></div>`）→ `.env.local` 欠如か JS エラー（白画面）。
 - root に「認証状態を確認中…」や「ログイン」→ React はマウント済み（起動成功）。
@@ -46,18 +51,6 @@ dev server は `npm run dev` をバックグラウンド起動し、`curl --retr
 3. **実 Identity Platform テナント**: email/password サインインを有効化しテストユーザーを作成、その Web config を `.env.local` に。**`projectId` はバックの `GCP_PROJECT_ID` と一致させる**（issuer を揃えないとトークンが 401 になる）。
 
 `localhost:5173` → ログイン → 一覧、で右上のステータスが未ログイン `401` → ログイン後 `200` に変わる（これが PR の手動 E2E）。
-
-### 自動化された通し（#725）
-
-上の手動手順とは別に、**ログイン → 世界作成 → 馬一覧を実ブラウザで通す E2E が自動化されている**。
-
-```bash
-cd frontend && npm run test:e2e     # Docker が要る
-```
-
-Playwright が Auth Emulator・`bootTestRun`・`vite preview` の 3 つを自分で起動するので、実 Identity Platform
-テナントも `.env.local` も要らない（`.env.e2e` がリポジトリに入っている）。手動手順が要るのは、実テナントでの
-署名検証まで含めて確かめたいときだけ。
 
 ## Common Mistakes
 

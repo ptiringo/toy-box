@@ -29,7 +29,7 @@ routine からは引数なしで呼ばれる。手元で `/periodic-refactor` �
 - 公開 API（OpenAPI に出るもの）と DB スキーマ（`db/migration`）の変更
 - 領域 8〜11 での振る舞いの変更（コメント以外）
 - **自分を縛るファイルの変更**: `.claude/skills/periodic-refactor/`、`scripts/periodic-refactor-region.sh`、
-  `.claude/settings.json`、`CLAUDE.md` / `.claude/rules` の基準・ルールの中身。無人の実行が自分のガードレールを
+  `.claude/settings.json`、`CLAUDE.md` の読み込み設定、`AGENTS.md` / `.claude/rules` の基準・ルールの中身。無人の実行が自分のガードレールを
   緩めないため。直すべきだと思ったら PR 本文の「気づいたこと」に書く
 - Issue の作成・コメント、GitHub Projects の操作
 - PR のマージ、main への push、自分が作っていないブランチへの push
@@ -134,7 +134,7 @@ scripts/periodic-refactor-region.sh          # 例: 6	test-foundation	検査と�
 | 4 | `sakamichi-tennis` | sakamichi + tennis | `domain/sakamichi`、`domain/tennis`、とそれぞれのテスト | 同上 |
 | 5 | `shared` | 共通部分 | `domain/shared`、`application/shared`、`infrastructure/shared`、`controller` 直下のファイル（`SecurityConfig` / `GlobalExceptionHandler` / `HelloController` 等）、`config`、`mcp` 直下のファイル、`ApiApplication.kt`、とそれぞれのテスト。テストだけにある `actuator` / `datasource` とテストの直下のファイル（`ApiApplicationTests` / `OpenApiTest` 等）も含む | 同上 |
 | 6 | `test-foundation` | 検査とテストの土台 | テストの `architecture` / `support` / `infrastructure` 直下のファイル（`WorldScopeSchemaRulesTest` 等）、`detekt-rules` | 同上 |
-| 7 | `instructions` | 指示ファイル | `CLAUDE.md`、`README.md`、`.claude/rules`、`.claude/skills`（`periodic-refactor` は除く）、`docs/`（ADR の本文は除く）、`.github` の `copilot-instructions.md` / `git-commit-instructions.md` / `pull_request_template.md` / `ISSUE_TEMPLATE` | 文章だけ。`CLAUDE.md` と `.claude/rules` はリンク切れと事実の誤り（存在しないファイル名・古いコマンド等）に限る |
+| 7 | `instructions` | 指示ファイル | `AGENTS.md`、`README.md`、`.claude/rules`、`.claude/skills`（`periodic-refactor` は除く）、`docs/`（ADR の本文は除く）、`.github` の `copilot-instructions.md` / `git-commit-instructions.md` / `pull_request_template.md` / `ISSUE_TEMPLATE` | 文章だけ。`AGENTS.md` と `.claude/rules` はリンク切れと事実の誤り（存在しないファイル名・古いコマンド等）に限る |
 | 8 | `scripts-hooks` | スクリプトとフック | `scripts/`（`periodic-refactor-region.sh` は除く）、`.claude/hooks`、`lefthook.yml` | コメントだけ |
 | 9 | `ci` | CI | `.github/workflows`、`.github/dependabot.yml` | コメントだけ |
 | 10 | `build-config` | ビルドとツール設定 | `build.gradle.kts`、`settings.gradle.kts`、`detekt-rules/build.gradle.kts`、`gradle/libs.versions.toml`、`mise.toml`、`config/detekt`、`dprint.json`、`compose.yaml`、`src/main/resources/application*.yml` 等 | コメントだけ |
@@ -271,7 +271,7 @@ CI で初めて分かる。セッションに PR の CI 通知が届くならそ
 - タイトル: 日本語・Conventional Commits。テーマに合う type（`refactor:` / `test:` / `docs:` / `chore:` 等）を
   選ぶ。Issue 番号は付けない（Issue を持たない）
 - コミットメッセージ: タイトルと同じヘッダーのあとに空行を置き、ファイルごとに何をどう変えたかを書く
-  （CLAUDE.md の規約。クラウドには commit-msg のフックが無いので、ここで守る）
+  （AGENTS.md の規約。クラウドには commit-msg のフックが無いので、ここで守る）
 - 本文に書くもの:
   - **領域**: 番号と名前
   - **テーマ**: 1 行

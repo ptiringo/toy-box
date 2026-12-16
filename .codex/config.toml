@@ -1,0 +1,20 @@
+default_permissions = "toy-box"
+
+[permissions.toy-box]
+extends = ":workspace"
+
+[permissions.toy-box.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.local" = "deny"
+"**/.env.*.local" = "deny"
+
+[shell_environment_policy.set]
+CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT = "local-readonly@ptiringo-toy-box.iam.gserviceaccount.com"
+GOOGLE_IMPERSONATE_SERVICE_ACCOUNT = "local-readonly@ptiringo-toy-box.iam.gserviceaccount.com"
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.terraform]
+command = "docker"
+args = ["run", "-i", "--rm", "hashicorp/terraform-mcp-server:1.0.0"]
