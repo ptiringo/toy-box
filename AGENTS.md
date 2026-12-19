@@ -92,6 +92,8 @@ Issue の優先度は **GitHub Projects（`toy-box` = Project #4）の `Priority
 
 **GitHub 操作は MCP ではなく `gh` CLI で行う**（[ADR-0001](docs/adr/0001-drop-github-mcp-use-gh-cli.md)）。
 
+Codex で `gh` などの通信が必要なコマンドには、`with_additional_permissions` で `additional_permissions.network.enabled = true` を申請する。読み取り禁止ルールがあると `require_escalated` でも通信制限は残る（[権限と疎通確認](docs/codex-local.md#権限と疎通確認)）。
+
 ## シークレット管理（fnox + 1Password）
 
 ローカル開発のシークレットは平文で shell profile に `export` せず、**1Password に保管＋必要時だけ `fnox exec -- <command>` で env へ展開**する（`fnox.toml` は `op://` 参照のみで秘密を含まずコミット可。現状 `[secrets]` は空）。選定経緯は [ADR-0004](docs/adr/0004-secrets-fnox-1password.md)、運用手順・前提セットアップは **`.claude/rules/secrets.md`**（`fnox.toml` / `mise.toml` 編集時にロード）。

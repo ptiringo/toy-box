@@ -36,6 +36,14 @@ Kotlin の型や参照エラーを編集途中で確かめるには `mise exec j
 
 プロジェクト固有のスキルは `.agents/skills` から [.claude/skills](../.claude/skills) を参照する。Codex のスキル一覧で `issue-ops` や `run-frontend` を確認できる。追加の編集・レビュー支援が必要なときは、[Docker 公式スキル](https://github.com/docker/skills/tree/v0.3.0) と [Gradle 公式スキル](https://github.com/gradle/gradle-skills/tree/1.0.0) の Codex 導入手順を利用できる。
 
+## 権限と疎通確認
+
+`toy-box` 権限プロファイルは workspace の `.env`・`.env.local`・`.env.*.local` の読み書きを制限する。Codex の `/status` で適用中のプロファイルを確認する。個人の旧 `sandbox_mode` 設定や管理ポリシーで別プロファイルが適用される場合は、その設定側で同じ制限を有効にする。sandbox 外で実行するコマンドはこのファイル制限の対象外なので、許可するコマンドの入力を確認する。
+
+読み取り禁止ルールがあると、[Codex は昇格後も読み取り禁止と通信制限を維持する](https://github.com/openai/codex/pull/49353)。このため `require_escalated` を承認しても `gh` が名前解決に失敗することがある。[プロジェクト設定](../.codex/config.toml) の `exec_permission_approvals` で、既定の通信制限を保ちつつコマンドごとに通信を申請できるようにしている。
+
+設定変更後は新しい Codex セッションで `gh api rate_limit --jq .resources.graphql.remaining` の実行を依頼する。Codex は `exec_command` に `sandbox_permissions: "with_additional_permissions"` と `additional_permissions: {"network":{"enabled":true}}` を指定する。残り回数が数値で返れば GitHub API への接続に成功している。申請方法が選べない場合は、リポジトリルートで `codex features list` の `exec_permission_approvals` が `true` か確認する。この機能は開発中で、クライアントによっては利用できない。
+
 ## GCP と HCP の参照
 
 [プロジェクト設定](../.codex/config.toml) は Codex のシェルで gcloud と Google provider の viewer SA impersonation を指定する。人のシェルで認証を済ませ、Codex で `gcloud projects describe ptiringo-toy-box --format='value(projectId)'` を実行して viewer SA の警告と成功を確認する。アプリ deploy は GitHub Actions、infra apply は HCP run で行う。[GCP 操作規約](../.claude/rules/gcp-guardrails.md)
@@ -43,5 +51,3 @@ Kotlin の型や参照エラーを編集途中で確かめるには `mise exec j
 HCP Terraform は Claude Code と同じ `tfctl auth login` の認証を使う（[ADR-0034](adr/0034-adopt-tfctl-cli.md)）。ログイン済みなら追加設定は不要。未認証の場合は開発者が端末で `tfctl auth login` を実行する。Codex で `tfctl get workspaces -o ptiringo-tech` に `toy-box` が表示されることを確認し、[hcp-run-inspect](../.claude/skills/hcp-run-inspect/SKILL.md) に沿って run の状態や plan の変更件数を取得する。
 
 共用の認証にはログインしたユーザーの権限がある。run / plan の確認には `tfctl get`、`tfctl run status`、`tfctl api` の GET だけを使う。Codex の [コマンドルール](../.codex/rules/cloud.rules) は sandbox 外での直接実行に適用される。引数の並びやシェルでのラップによって照合範囲が変わるため、コマンドを直接実行し、許可時に対象と操作を確認する。
-
-`toy-box` 権限プロファイルは workspace の `.env`・`.env.local`・`.env.*.local` の読み書きを制限する。Codex の `/status` で適用中のプロファイルを確認する。個人の旧 `sandbox_mode` 設定や管理ポリシーで別プロファイルが適用される場合は、その設定側で同じ制限を有効にする。sandbox 外で実行するコマンドはこのファイル制限の対象外なので、許可するコマンドの入力を確認する。
