@@ -1,5 +1,9 @@
 default_permissions = "toy-box"
 
+[features]
+# 読み取り禁止を保ったまま、通信が必要なコマンドごとにネットワーク権限を申請する。
+exec_permission_approvals = true
+
 [permissions.toy-box]
 extends = ":workspace"
 
