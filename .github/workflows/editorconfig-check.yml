@@ -36,7 +36,7 @@ jobs:
       # **ツールを入れる前（checkout 直後）に置く**。見たいのは「コミット済み blob と .gitattributes の
       # 整合」だけで、その後の作業ツリーの変化は対象外。mise の install は mise.lock を書き換えることが
       # あり（#762）、後ろに置くとその書き換えを行末の乱れとして誤検出する（#878 で実測。この検査だけが
-      # mise を使う他 10 本に無いため、CI での lock 書き換えはここでしか表面化しない）。
+      # mise を使う他のワークフローに無いため、CI での lock 書き換えはここでしか表面化しない）。
       - name: Check line-ending normalization (.gitattributes)
         run: |
           git add --renormalize .
@@ -53,7 +53,7 @@ jobs:
       # 上流がリリース資産名を変えた瞬間に壊れる（v4.0.0 で `ec-*` が `editorconfig-checker-*` になり
       # `The binary 'ec-linux-amd64*' not found` で全 PR が赤になった。#878）。加えて mise.toml が持つ
       # ローカル / lefthook のバージョンと二重管理になり、同じ検査が別バージョンで走っていた。
-      # 他 10 本と同じく mise へ寄せ、バージョンの出所を mise.toml（実体の固定は mise.lock）に一本化する。
+      # 他の mise を使うワークフローと同じく mise へ寄せ、バージョンの出所を mise.toml（実体の固定は mise.lock）に一本化する。
       - name: Install mise
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         # MISE_ENV=ci はジョブの env で与える（理由は上の env ブロックのコメント）。
