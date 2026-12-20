@@ -68,7 +68,7 @@ jobs:
         run: npm ci
         working-directory: frontend
 
-      # chromium は約 300MB あり、キャッシュしないと毎回ダウンロードが乗る（Task 5 の実測申し送り）。
+      # chromium は約 300MB あり、キャッシュしないと毎回ダウンロードが乗る。
       # キーは package-lock.json の hash（Playwright のバージョンはここに固定されている）。
       - name: Cache Playwright browser
         id: playwright-cache
@@ -115,7 +115,7 @@ jobs:
           retention-days: 7
 
       # playwright.config.ts の webServer が docker compose up した PostgreSQL は、Playwright の
-      # 終了後も残る（Task 5 の実測申し送り）。ジョブが落ちても確実に片づける。
+      # 終了後も残る。ジョブが落ちても確実に片づける。
       - name: Tear down PostgreSQL
         if: always()
         run: docker compose down -v
