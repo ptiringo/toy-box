@@ -6,6 +6,7 @@ import com.example.api.application.studbook.horse.ListBloodHorsesUseCase
 import com.example.api.application.studbook.horse.NameHorseUseCase
 import com.example.api.application.studbook.horse.RegisterBroughtInFoalUseCase
 import com.example.api.application.studbook.horse.RegisterCarriedOverHorseUseCase
+import com.example.api.application.studbook.horse.RegisterFoalUseCase
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCase
 import com.example.api.application.studbook.horse.RegisterInStudBookUseCase
 import com.example.api.controller.CurrentActor
@@ -13,6 +14,7 @@ import com.example.api.controller.horse.problem.toProblemDetail
 import com.example.api.controller.horse.request.RegisterBloodHorseRequest
 import com.example.api.controller.horse.request.RegisterBroughtInFoalRequest
 import com.example.api.controller.horse.request.RegisterCarriedOverHorseRequest
+import com.example.api.controller.horse.request.RegisterFoalRequest
 import com.example.api.controller.horse.request.RegisterHorseNameRequest
 import com.example.api.controller.horse.request.RegisterImportedHorseRequest
 import com.example.api.controller.horse.request.toCommand
@@ -47,8 +49,9 @@ import org.springframework.web.bind.annotation.RestController
  * 父母不明の輸入馬は前提条件が 大きく異なるため、コレクションへのカスタムメソッド
  * `:registerImported`（[AIP-136](https://google.aip.dev/136)）として
  * 登録経路を分ける。また、先行する登録原簿に血統登録済みの馬をシステム境界で取り込む移行経路として
- * `:registerCarriedOver`（[AIP-136](https://google.aip.dev/136)）を、海外種付の産駒（持込馬）を報告済みの繁殖成績から 登録する経路として
- * `:registerBroughtIn`（#624）を提供する。エラーレスポンスは RFC 9457 (Problem Details) 形式で返す。
+ * `:registerCarriedOver`（[AIP-136](https://google.aip.dev/136)）を提供する。 報告済みの繁殖成績から産駒を登録する経路は、国内種付の
+ * `:registerFoal` と海外種付（持込馬）の `:registerBroughtIn` に分かれる。 エラーレスポンスは RFC 9457 (Problem Details)
+ * 形式で返す。
  *
  * 世界スコープ（`/api/worlds/{worldId}/...`、ADR-0067）配下に居る。ハンドラの `worldId` は OpenAPI に path parameter
  * を出すための宣言で、値の解決は `ActorArgumentResolver` がパスから行う。
@@ -58,6 +61,7 @@ class BloodHorseController(
     private val registerInStudBook: RegisterInStudBookUseCase,
     private val registerImportedHorse: RegisterImportedHorseUseCase,
     private val registerCarriedOverHorse: RegisterCarriedOverHorseUseCase,
+    private val registerFoalUseCase: RegisterFoalUseCase,
     private val registerBroughtInFoal: RegisterBroughtInFoalUseCase,
     private val nameHorse: NameHorseUseCase,
     private val listBloodHorses: ListBloodHorsesUseCase,
@@ -283,6 +287,79 @@ class BloodHorseController(
         request: RegisterCarriedOverHorseRequest,
     ): BloodHorseResponse =
         registerCarriedOverHorse(actor, Command.now(request.toCommand(), clock))
+            .mapError { it.toProblemDetail() }
+            .orThrowProblem()
+            .toResponse()
+
+    @Operation(
+        summary = "国内種付の産駒を血統登録する",
+        description =
+            "国内種付の繁殖成績に生産として報告された産駒を血統登録し、登録した軽種馬を返す。" +
+                "父・母・生年月日は繁殖成績から定まるため受け取らない。" +
+                "業務ルール違反時は RFC 9457 形式の problem+json を返す。",
+        tags = ["BloodHorse"],
+        responses =
+            [
+                ApiResponse(
+                    responseCode = "201",
+                    description = "血統登録成功（登録された軽種馬リソースを返す）",
+                    content =
+                        [
+                            Content(
+                                schema = Schema(implementation = BloodHorseResponse::class),
+                                mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            ),
+                        ],
+                ),
+                ApiResponse(
+                    responseCode = "400",
+                    description = "入力値が不正（登録番号・マイクロチップ・生産者など）",
+                    content =
+                        [
+                            Content(
+                                schema = Schema(implementation = ProblemDetail::class),
+                                mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            ),
+                        ],
+                ),
+                ApiResponse(
+                    responseCode = "409",
+                    description =
+                        "血統登録番号が既に他の軽種馬に採番済み（registration-number-already-taken）、" +
+                            "または繁殖成績から登録できる頭数（双子なら 2 頭・そうでなければ 1 頭）を超えた（foal-limit-reached）",
+                    content =
+                        [
+                            Content(
+                                schema = Schema(implementation = ProblemDetail::class),
+                                mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            ),
+                        ],
+                ),
+                ApiResponse(
+                    responseCode = "422",
+                    description =
+                        "繁殖成績・繁殖登録・父母が存在しない、海外種付である（not-domestic-covering）、" +
+                            "分娩結果が生産でない、または親子判定・品種・毛色などの前提条件を満たさない",
+                    content =
+                        [
+                            Content(
+                                schema = Schema(implementation = ProblemDetail::class),
+                                mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                            ),
+                        ],
+                ),
+            ],
+    )
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping("/api/worlds/{worldId}/bloodHorses:registerFoal")
+    fun registerFoal(
+        @Parameter(description = "操作対象の世界のID") @PathVariable worldId: UUID,
+        @Parameter(hidden = true) @CurrentActor actor: Actor,
+        @OperationRequestBody(description = "国内種付の産駒の血統登録申請")
+        @RequestBody
+        request: RegisterFoalRequest,
+    ): BloodHorseResponse =
+        registerFoalUseCase(actor, Command.now(request.toCommand(), clock))
             .mapError { it.toProblemDetail() }
             .orThrowProblem()
             .toResponse()

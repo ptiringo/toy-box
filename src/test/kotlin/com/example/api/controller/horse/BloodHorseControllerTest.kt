@@ -16,6 +16,9 @@ import com.example.api.application.studbook.horse.RegisterBroughtInFoalUseCaseEr
 import com.example.api.application.studbook.horse.RegisterCarriedOverHorseCommand
 import com.example.api.application.studbook.horse.RegisterCarriedOverHorseUseCase
 import com.example.api.application.studbook.horse.RegisterCarriedOverHorseUseCaseError
+import com.example.api.application.studbook.horse.RegisterFoalCommand
+import com.example.api.application.studbook.horse.RegisterFoalUseCase
+import com.example.api.application.studbook.horse.RegisterFoalUseCaseError
 import com.example.api.application.studbook.horse.RegisterImportedHorseCommand
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCase
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCaseError
@@ -28,6 +31,7 @@ import com.example.api.controller.ActorArgumentResolver
 import com.example.api.controller.horse.request.RegisterBloodHorseRequest
 import com.example.api.controller.horse.request.RegisterBroughtInFoalRequest
 import com.example.api.controller.horse.request.RegisterCarriedOverHorseRequest
+import com.example.api.controller.horse.request.RegisterFoalRequest
 import com.example.api.controller.horse.request.RegisterImportedHorseRequest
 import com.example.api.domain.iam.model.account.AccountRepository
 import com.example.api.domain.shared.AccountId
@@ -45,6 +49,7 @@ import com.example.api.domain.studbook.model.horse.bloodhorse.RegisterInStudBook
 import com.example.api.domain.studbook.model.horse.bloodhorse.Sex
 import com.example.api.domain.studbook.model.inspection.DnaParentageResult
 import com.example.api.domain.studbook.service.horse.RegisterBroughtInFoalError
+import com.example.api.domain.studbook.service.horse.RegisterFoalError
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.unwrap
@@ -79,6 +84,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
     @MockkBean private lateinit var registerImportedHorse: RegisterImportedHorseUseCase
     @MockkBean private lateinit var nameHorse: NameHorseUseCase
     @MockkBean private lateinit var registerCarriedOverHorse: RegisterCarriedOverHorseUseCase
+    @MockkBean private lateinit var registerFoal: RegisterFoalUseCase
     @MockkBean private lateinit var registerBroughtInFoal: RegisterBroughtInFoalUseCase
     @MockkBean private lateinit var listBloodHorses: ListBloodHorsesUseCase
     @MockkBean private lateinit var getBloodHorse: GetBloodHorseUseCase
@@ -661,6 +667,213 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .bodyJson()
                 .extractingPath("$.error_code")
                 .isEqualTo("blank-origin-country")
+        }
+    }
+
+    @Nested
+    inner class RegisterFoalCase {
+        private val uri = "/api/worlds/{worldId}/bloodHorses:registerFoal"
+        private val breedingResultId = UUID.fromString("33333333-3333-3333-3333-333333333333")
+
+        /** 父母・生年月日を含めず、繁殖成績 ID で国内種付の産駒を指定する。 */
+        private val validBody =
+            jsonMapper.writeValueAsString(
+                RegisterFoalRequest(
+                    breedingResultId = breedingResultId,
+                    sex = SexDto.FEMALE,
+                    coatColor = CoatColorDto.BAY,
+                    breedType = BreedTypeDto.THOROUGHBRED,
+                    breeder = "ノーザンファーム",
+                    microchipNumber = "392140000000003",
+                    dnaParentage = DnaParentageResultDto.CONSISTENT,
+                    registrationNumber = "2000104567",
+                ),
+            )
+
+        private fun post() =
+            tester
+                .post()
+                .uri(uri, worldId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(validBody)
+
+        private fun expectProblem(
+            error: RegisterFoalUseCaseError,
+            status: HttpStatus,
+            code: String,
+        ) = run {
+            every { registerFoal(actor, any<Command<RegisterFoalCommand>>()) } returns Err(error)
+
+            val body =
+                post()
+                    .assertThat()
+                    .hasStatus(status)
+                    .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .bodyJson()
+            body.extractingPath("$.error_code").isEqualTo(code)
+            body.extractingPath("$.type").isEqualTo("urn:problem-type:$code")
+            body
+        }
+
+        @Test
+        fun `国内種付の産駒の申請を操作主体とともに渡し、201 と内国産馬を返す`() {
+            val saved =
+                RegisteredBloodHorse(
+                    BloodHorseFixture.domesticBloodHorse(),
+                    BloodHorseFixture.inspection(),
+                )
+            val captured = mutableListOf<Command<RegisterFoalCommand>>()
+            every { registerFoal(actor, capture(captured)) } returns Ok(saved)
+
+            post()
+                .assertThat()
+                .hasStatus(HttpStatus.CREATED)
+                .bodyJson()
+                .extractingPath("$.origin.type")
+                .isEqualTo("DOMESTIC")
+
+            val payload = captured.single().payload
+            assert(payload.breedingResultId == breedingResultId)
+            assert(payload.sex == Sex.FEMALE)
+            assert(payload.coatColor == CoatColor.BAY)
+            assert(payload.breedType == BreedType.THOROUGHBRED)
+            assert(payload.breeder == "ノーザンファーム")
+            assert(payload.microchipNumber == "392140000000003")
+            assert(payload.dnaParentage == DnaParentageResult.CONSISTENT)
+            assert(payload.registrationNumber == "2000104567")
+        }
+
+        @Test
+        fun `血統登録番号が空なら 400`() {
+            expectProblem(
+                RegisterFoalUseCaseError.InvalidRegistrationNumber,
+                HttpStatus.BAD_REQUEST,
+                "invalid-registration-number",
+            )
+        }
+
+        @Test
+        fun `マイクロチップ番号が不正なら 400`() {
+            expectProblem(
+                RegisterFoalUseCaseError.InvalidMicrochipNumber,
+                HttpStatus.BAD_REQUEST,
+                "invalid-microchip-number",
+            )
+        }
+
+        @Test
+        fun `生産者が空なら 400`() {
+            expectProblem(
+                RegisterFoalUseCaseError.BlankBreeder,
+                HttpStatus.BAD_REQUEST,
+                "blank-breeder",
+            )
+        }
+
+        @Test
+        fun `血統登録番号の重複は 409 とその番号を返す`() {
+            expectProblem(
+                    RegisterFoalUseCaseError.RegistrationNumberAlreadyTaken("2000104567"),
+                    HttpStatus.CONFLICT,
+                    "registration-number-already-taken",
+                )
+                .extractingPath("$.registration_number")
+                .isEqualTo("2000104567")
+        }
+
+        @Test
+        fun `ボディが指す繁殖成績の不在はパスの 404 と区別して 422 を返す`() {
+            expectProblem(
+                    RegisterFoalUseCaseError.BreedingResultNotFound(breedingResultId),
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "referenced-breeding-result-not-found",
+                )
+                .extractingPath("$.breeding_result_id")
+                .isEqualTo(breedingResultId.toString())
+        }
+
+        @Test
+        fun `繁殖登録の不在は 422 とその ID を返す`() {
+            val id = generateId()
+            expectProblem(
+                    RegisterFoalUseCaseError.BreedingRegistrationNotFound(id),
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "breeding-registration-not-found",
+                )
+                .extractingPath("$.breeding_registration_id")
+                .isEqualTo(id.toString())
+        }
+
+        @Test
+        fun `父の不在は 422 と種牡馬の ID を返す`() {
+            val id = generateId()
+            expectProblem(
+                    RegisterFoalUseCaseError.SireNotFound(id),
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "sire-not-found",
+                )
+                .extractingPath("$.sire_id")
+                .isEqualTo(id.toString())
+        }
+
+        @Test
+        fun `母の不在は 422 と繁殖牝馬の ID を返す`() {
+            val id = generateId()
+            expectProblem(
+                    RegisterFoalUseCaseError.DamNotFound(id),
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "dam-not-found",
+                )
+                .extractingPath("$.dam_id")
+                .isEqualTo(id.toString())
+        }
+
+        @Test
+        fun `海外種付の成績なら 422`() {
+            expectProblem(
+                RegisterFoalUseCaseError.PreconditionViolated(
+                    RegisterFoalError.NotDomesticCovering,
+                ),
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "not-domestic-covering",
+            )
+        }
+
+        @Test
+        fun `分娩結果が生産でなければ 422`() {
+            expectProblem(
+                RegisterFoalUseCaseError.PreconditionViolated(
+                    RegisterFoalError.NotLiveFoal(null),
+                ),
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "foaling-outcome-not-live-foal",
+            )
+        }
+
+        @Test
+        fun `双子の登録枠が埋まっていれば 409 と上限 2 を返す`() {
+            expectProblem(
+                    RegisterFoalUseCaseError.PreconditionViolated(
+                        RegisterFoalError.FoalLimitReached(2),
+                    ),
+                    HttpStatus.CONFLICT,
+                    "foal-limit-reached",
+                )
+                .extractingPath("$.limit")
+                .isEqualTo(2)
+        }
+
+        @Test
+        fun `親子判定の不一致は直接の血統登録と同じ 422 を返す`() {
+            expectProblem(
+                RegisterFoalUseCaseError.PreconditionViolated(
+                    RegisterFoalError.RegistrationFailed(
+                        RegisterInStudBookError.ParentageNotConfirmed,
+                    ),
+                ),
+                HttpStatus.UNPROCESSABLE_CONTENT,
+                "parentage-not-confirmed",
+            )
         }
     }
 

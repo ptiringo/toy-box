@@ -108,6 +108,59 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .isEqualTo(true)
     }
 
+    @Test
+    fun `国内種付の分娩報告から産駒を登録でき、単子の同じ成績からはもう登録できない`() {
+        val breedingResultId =
+            recordCovering(
+                seedRegistration(sex = "FEMALE", suffix = "MARE"),
+                seedRegistration(sex = "MALE", suffix = "STALLION"),
+            )
+        reportFoaling(breedingResultId)
+
+        fun registerFoal(registrationNumber: String, microchipNumber: String) =
+            restTestClient
+                .post()
+                .uri("/api/worlds/{worldId}/bloodHorses:registerFoal", worldId)
+                .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(
+                    mapOf(
+                        "breeding_result_id" to breedingResultId,
+                        "sex" to "FEMALE",
+                        "coat_color" to "BAY",
+                        "breed_type" to "THOROUGHBRED",
+                        "breeder" to "テスト牧場",
+                        "microchip_number" to microchipNumber,
+                        "dna_parentage" to "CONSISTENT",
+                        "registration_number" to registrationNumber,
+                    ),
+                )
+                .exchange()
+
+        registerFoal("E2E-FOAL-001", "392140000030003")
+            .expectStatus()
+            .isCreated
+            .expectBody()
+            .jsonPath("$.origin.type")
+            .isEqualTo("DOMESTIC")
+            .jsonPath("$.origin.sire_id")
+            .isNotEmpty
+            .jsonPath("$.origin.dam_id")
+            .isNotEmpty
+            .jsonPath("$.date_of_birth")
+            .isEqualTo("2025-03-20")
+
+        // 登録番号とマイクロチップを変えても、この繁殖成績の登録枠は既に埋まっている。
+        registerFoal("E2E-FOAL-002", "392140000030004")
+            .expectStatus()
+            .isEqualTo(409)
+            .expectBody()
+            .jsonPath("$.error_code")
+            .isEqualTo("foal-limit-reached")
+            .jsonPath("$.limit")
+            .isEqualTo(1)
+    }
+
     /** 繁殖登録を成立させて ID を返す（種付の当事者はいずれも繁殖登録済みであることが前提）。 */
     private fun seedRegistration(sex: String, suffix: String): String =
         restTestClient.registerBreedingRegistration(
