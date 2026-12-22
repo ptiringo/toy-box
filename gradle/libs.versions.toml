@@ -1,6 +1,6 @@
 [versions]
 # Kotlin関連のバージョン
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 
 # プラグインのバージョン
 spring-boot = "4.2.0"
