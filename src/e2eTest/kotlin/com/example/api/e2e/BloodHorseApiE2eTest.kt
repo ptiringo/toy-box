@@ -57,12 +57,30 @@ class BloodHorseApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("horse-not-found")
             .jsonPath("$.status")
             .isEqualTo(404)
-            .jsonPath("$.blood_horse_id")
+            .jsonPath("$.bloodHorseId")
             .isEqualTo(missingId)
+    }
+
+    @Test
+    fun `軽種馬一覧の registrationNumber が登録時の番号を返す`() {
+        val id = registerImportedHorse(sex = "FEMALE", registrationNumber = "E2E-LIST-001")
+
+        restTestClient
+            .get()
+            .uri("/api/worlds/{worldId}/bloodHorses", worldId)
+            .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .jsonPath("$[0].id")
+            .isEqualTo(id)
+            .jsonPath("$[0].registrationNumber")
+            .isEqualTo("E2E-LIST-001")
     }
 
     @Test
@@ -80,16 +98,16 @@ class BloodHorseApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
                     mapOf(
-                        "sire_id" to sireId,
-                        "dam_id" to damId,
+                        "sireId" to sireId,
+                        "damId" to damId,
                         "sex" to "MALE",
-                        "coat_color" to "BAY",
-                        "breed_type" to "THOROUGHBRED",
-                        "date_of_birth" to "2024-04-10",
+                        "coatColor" to "BAY",
+                        "breedType" to "THOROUGHBRED",
+                        "dateOfBirth" to "2024-04-10",
                         "breeder" to "ノーザンファーム",
-                        "microchip_number" to "392140000000456",
-                        "dna_parentage" to "CONSISTENT",
-                        "registration_number" to "E2E-FOAL-001",
+                        "microchipNumber" to "392140000000456",
+                        "dnaParentage" to "CONSISTENT",
+                        "registrationNumber" to "E2E-FOAL-001",
                     ),
                 )
                 .exchange()
@@ -113,19 +131,19 @@ class BloodHorseApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
             .expectBody()
             .jsonPath("$.id")
             .isEqualTo(foalId)
-            .jsonPath("$.registration_number")
+            .jsonPath("$.registrationNumber")
             .isEqualTo("E2E-FOAL-001")
             .jsonPath("$.breeder")
             .isEqualTo("ノーザンファーム")
             // マイクロチップ番号は審査テーブルから JOIN で引く列。読み取り経路の JOIN が効いていること。
-            .jsonPath("$.microchip_number")
+            .jsonPath("$.microchipNumber")
             .isEqualTo("392140000000456")
             // 出自の discriminated union が実 HTTP でも壊れずに往復すること。
             .jsonPath("$.origin.type")
             .isEqualTo("DOMESTIC")
-            .jsonPath("$.origin.sire_id")
+            .jsonPath("$.origin.sireId")
             .isEqualTo(sireId)
-            .jsonPath("$.origin.dam_id")
+            .jsonPath("$.origin.damId")
             .isEqualTo(damId)
             // 血統登録の直後は未命名。Jackson は default-property-inclusion 未設定（= ALWAYS）なので
             // name は省略されず null として出力される。null と空文字の双方を許す isEmpty で受ける。
@@ -144,15 +162,14 @@ class BloodHorseApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
                 .body(
                     mapOf(
                         "sex" to sex,
-                        "coat_color" to "BAY",
-                        "breed_type" to "THOROUGHBRED",
-                        "date_of_birth" to "2015-03-20",
+                        "coatColor" to "BAY",
+                        "breedType" to "THOROUGHBRED",
+                        "dateOfBirth" to "2015-03-20",
                         "breeder" to "Coolmore",
-                        "microchip_number" to
-                            "3921400000${if (sex == "MALE") "10001" else "10002"}",
-                        "origin_country" to "アイルランド",
-                        "landing_date" to "2020-09-01",
-                        "registration_number" to registrationNumber,
+                        "microchipNumber" to "3921400000${if (sex == "MALE") "10001" else "10002"}",
+                        "originCountry" to "アイルランド",
+                        "landingDate" to "2020-09-01",
+                        "registrationNumber" to registrationNumber,
                     ),
                 )
                 .exchange()

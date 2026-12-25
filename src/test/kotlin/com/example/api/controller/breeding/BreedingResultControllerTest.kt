@@ -110,18 +110,18 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
         private val validBody =
             """
             {
-                "breeding_registration_id": "11111111-1111-1111-1111-111111111111",
+                "breedingRegistrationId": "11111111-1111-1111-1111-111111111111",
                 "covering": {
                     "type": "DOMESTIC",
-                    "stallion_registration_id": "22222222-2222-2222-2222-222222222222",
-                    "covering_date": "2024-04-01",
-                    "covering_place": "北海道",
-                    "certificate_number": "C-2024-0001",
-                    "stud_certificate": {
+                    "stallionRegistrationId": "22222222-2222-2222-2222-222222222222",
+                    "coveringDate": "2024-04-01",
+                    "coveringPlace": "北海道",
+                    "certificateNumber": "C-2024-0001",
+                    "studCertificate": {
                         "number": "S-2024-0001",
-                        "valid_regions": ["北海道"],
-                        "valid_period_start": "2024-01-01",
-                        "valid_period_end": "2024-12-31"
+                        "validRegions": ["北海道"],
+                        "validPeriodStart": "2024-01-01",
+                        "validPeriodEnd": "2024-12-31"
                     }
                 }
             }
@@ -142,7 +142,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .assertThat()
                 .hasStatus(HttpStatus.CREATED)
                 .bodyJson()
-                .extractingPath("$.covering_place")
+                .extractingPath("$.coveringPlace")
                 .isEqualTo("北海道")
         }
 
@@ -160,7 +160,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-covering-certificate-number")
         }
 
@@ -178,7 +178,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-stud-certificate-number")
         }
 
@@ -197,7 +197,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_registration_id")
+                .extractingPath("$.breedingRegistrationId")
                 .isEqualTo(id.toString())
         }
 
@@ -216,7 +216,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.stallion_registration_id")
+                .extractingPath("$.stallionRegistrationId")
                 .isEqualTo(id.toString())
         }
 
@@ -238,7 +238,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("not-stallion")
         }
 
@@ -260,7 +260,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("not-broodmare")
         }
 
@@ -289,7 +289,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("covering-outside-valid-period")
         }
 
@@ -315,7 +315,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("covering-outside-valid-region")
         }
 
@@ -338,7 +338,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_year")
+                .extractingPath("$.breedingYear")
                 .isEqualTo(2024)
         }
     }
@@ -351,18 +351,18 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
         private val validBody =
             """
             {
-                "breeding_registration_id": "11111111-1111-1111-1111-111111111111",
+                "breedingRegistrationId": "11111111-1111-1111-1111-111111111111",
                 "covering": {
                     "type": "OVERSEAS",
                     "sire": {
                         "name": "Danehill",
-                        "stud_book_country": "アメリカ",
-                        "breed_type": "THOROUGHBRED",
-                        "coat_color": "BAY"
+                        "studBookCountry": "アメリカ",
+                        "breedType": "THOROUGHBRED",
+                        "coatColor": "BAY"
                     },
-                    "covering_date": "1999-04-10",
-                    "covering_country": "アイルランド",
-                    "proof_number": "IRL-1999-0001"
+                    "coveringDate": "1999-04-10",
+                    "coveringCountry": "アイルランド",
+                    "proofNumber": "IRL-1999-0001"
                 }
             }
             """
@@ -391,7 +391,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .assertThat()
                 .hasStatus(HttpStatus.CREATED)
                 .bodyJson()
-                .extractingPath("$.covering_type")
+                .extractingPath("$.coveringType")
                 .isEqualTo("OVERSEAS")
 
             val payload = captured.single().payload
@@ -463,7 +463,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_registration_id")
+                .extractingPath("$.breedingRegistrationId")
                 .isEqualTo(id.toString())
         }
 
@@ -484,7 +484,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("not-broodmare")
         }
 
@@ -506,7 +506,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.existing_breeding_result_id")
+                .extractingPath("$.existingBreedingResultId")
                 .isEqualTo(existing.id.value.toString())
         }
 
@@ -520,7 +520,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo(errorCode)
         }
     }
@@ -533,8 +533,8 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
         private val validBody =
             """
             {
-                "breeding_registration_id": "11111111-1111-1111-1111-111111111111",
-                "breeding_year": 2024
+                "breedingRegistrationId": "11111111-1111-1111-1111-111111111111",
+                "breedingYear": 2024
             }
             """
                 .trimIndent()
@@ -558,19 +558,19 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
         }
 
         @Test
-        fun `covering 無しなのに breeding_year が欠けると 400 と problem+json が返ること`() {
+        fun `covering 無しなのに breedingYear が欠けると 400 と problem+json が返ること`() {
             tester
                 .post()
                 .uri(uri, worldId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
-                    """{ "breeding_registration_id": "11111111-1111-1111-1111-111111111111" }""",
+                    """{ "breedingRegistrationId": "11111111-1111-1111-1111-111111111111" }""",
                 )
                 .assertThat()
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("missing-breeding-year")
         }
 
@@ -589,7 +589,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_registration_id")
+                .extractingPath("$.breedingRegistrationId")
                 .isEqualTo(id.toString())
         }
 
@@ -611,7 +611,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("not-broodmare")
         }
 
@@ -634,7 +634,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_year")
+                .extractingPath("$.breedingYear")
                 .isEqualTo(2024)
         }
     }
@@ -643,7 +643,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
     inner class ReportFoalingCase {
         private val breedingResultId = "33333333-3333-3333-3333-333333333333"
         private val uri = "/api/worlds/{worldId}/breedingResults/{breedingResultId}:reportFoaling"
-        private val liveFoalBody = """{ "outcome": "LIVE_FOAL", "foaling_date": "2025-03-20" }"""
+        private val liveFoalBody = """{ "outcome": "LIVE_FOAL", "foalingDate": "2025-03-20" }"""
 
         @Test
         fun `正常な入力で 200 OK と更新後の繁殖成績が返ること`() {
@@ -677,7 +677,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("missing-foaling-date")
         }
 
@@ -697,15 +697,15 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     """
-                    |{ "outcome": "LIVE_FOAL", "foaling_date": "2025-03-20",
-                    |"twin_foaling_date": "2025-03-21" }
+                    |{ "outcome": "LIVE_FOAL", "foalingDate": "2025-03-20",
+                    |"twinFoalingDate": "2025-03-21" }
                     """
                         .trimMargin(),
                 )
                 .assertThat()
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
-                .extractingPath("$.outcome.twin_foaling_date")
+                .extractingPath("$.outcome.twinFoalingDate")
                 .isEqualTo("2025-03-21")
             assert(
                 captured.captured.payload.outcome ==
@@ -719,12 +719,12 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .post()
                 .uri(uri, worldId, breedingResultId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{ "outcome": "STILLBIRTH", "twin_foaling_date": "2025-03-21" }""")
+                .content("""{ "outcome": "STILLBIRTH", "twinFoalingDate": "2025-03-21" }""")
                 .assertThat()
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("unexpected-twin-foaling-date")
         }
 
@@ -765,7 +765,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_result_id")
+                .extractingPath("$.breedingResultId")
                 .isEqualTo(id.toString())
         }
 
@@ -787,7 +787,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("foaling-already-recorded")
         }
 
@@ -806,7 +806,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("concurrent-modification")
         }
     }
@@ -836,12 +836,12 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .assertThat()
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
-                .extractingPath("$.report_submitted_on")
+                .extractingPath("$.reportSubmittedOn")
                 .isEqualTo("2025-06-01")
         }
 
         @Test
-        fun `期限超過の提出は report_submitted_late が true で返ること`() {
+        fun `期限超過の提出は reportSubmittedLate が true で返ること`() {
             every {
                 submitReport(any<Actor>(), any<Command<SubmitBreedingReportCommand>>())
             } returns Ok(submittedResult())
@@ -852,12 +852,12 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .assertThat()
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
-                .extractingPath("$.report_submitted_late")
+                .extractingPath("$.reportSubmittedLate")
                 .isEqualTo(true)
         }
 
         @Test
-        fun `BreedingResultNotFound で 404 と breeding_result_id 付きの problem+json が返ること`() {
+        fun `BreedingResultNotFound で 404 と breedingResultId 付きの problem+json が返ること`() {
             val id = UUID.fromString(breedingResultId)
             every {
                 submitReport(any<Actor>(), any<Command<SubmitBreedingReportCommand>>())
@@ -870,7 +870,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.breeding_result_id")
+                .extractingPath("$.breedingResultId")
                 .isEqualTo(id.toString())
         }
 
@@ -892,7 +892,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("breeding-report-outcome-not-recorded")
         }
 
@@ -914,7 +914,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("breeding-report-already-submitted")
 
             tester
@@ -924,7 +924,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.report_submitted_on")
+                .extractingPath("$.reportSubmittedOn")
                 .isEqualTo("2025-05-01")
         }
 
@@ -942,7 +942,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("concurrent-modification")
         }
     }
@@ -1012,13 +1012,13 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 )
 
             val body = tester.get().uri(uri, worldId, id).assertThat().hasStatusOk().bodyJson()
-            body.extractingPath("$.covering_type").isEqualTo("OVERSEAS")
-            body.extractingPath("$.foreign_sire.name").isEqualTo("Danehill")
-            body.extractingPath("$.foreign_sire.stud_book_country").isEqualTo("アメリカ")
-            body.extractingPath("$.foreign_sire.breed_type").isEqualTo("THOROUGHBRED")
-            body.extractingPath("$.foreign_sire.coat_color").isEqualTo("BAY")
-            body.extractingPath("$.covering_country").isEqualTo("アイルランド")
-            body.extractingPath("$.proof_number").isEqualTo("IE-1999-0004")
+            body.extractingPath("$.coveringType").isEqualTo("OVERSEAS")
+            body.extractingPath("$.foreignSire.name").isEqualTo("Danehill")
+            body.extractingPath("$.foreignSire.studBookCountry").isEqualTo("アメリカ")
+            body.extractingPath("$.foreignSire.breedType").isEqualTo("THOROUGHBRED")
+            body.extractingPath("$.foreignSire.coatColor").isEqualTo("BAY")
+            body.extractingPath("$.coveringCountry").isEqualTo("アイルランド")
+            body.extractingPath("$.proofNumber").isEqualTo("IE-1999-0004")
         }
 
         @Test
@@ -1048,7 +1048,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .assertThat()
                 .hasStatusOk()
                 .bodyJson()
-                .extractingPath("$.report_submitted_late")
+                .extractingPath("$.reportSubmittedLate")
                 .isEqualTo(true)
         }
 
@@ -1064,7 +1064,7 @@ class BreedingResultControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("breeding-result-not-found")
         }
     }

@@ -53,11 +53,11 @@ describe("BloodHorseListPage", () => {
     apiGetMock.mockResolvedValue([
       {
         id: "h1",
-        registration_number: "0000000001",
+        registrationNumber: "0000000001",
         sex: "FEMALE",
-        coat_color: "BAY",
-        breed_type: "THOROUGHBRED",
-        date_of_birth: "2020-01-01",
+        coatColor: "BAY",
+        breedType: "THOROUGHBRED",
+        dateOfBirth: "2020-01-01",
         breeder: "テスト牧場",
         name: null,
       },
@@ -81,7 +81,7 @@ describe("BloodHorseListPage", () => {
   });
 
   it("404 world-not-found なら見つからない旨と世界一覧への導線を出す", async () => {
-    apiGetMock.mockRejectedValue(new ApiError(404, { error_code: "world-not-found" }));
+    apiGetMock.mockRejectedValue(new ApiError(404, { errorCode: "world-not-found" }));
 
     renderPage();
 

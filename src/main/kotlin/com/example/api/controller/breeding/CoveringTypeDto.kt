@@ -11,9 +11,9 @@ import io.swagger.v3.oas.annotations.media.Schema
  */
 @Schema(description = "種付の区分", enumAsRef = true)
 enum class CoveringTypeDto {
-    /** 国内種付（日本で繁殖登録された種牡馬との種付。種牡馬は `stallion_id` で参照する）。 */
+    /** 国内種付（日本で繁殖登録された種牡馬との種付。種牡馬は `stallionId` で参照する）。 */
     DOMESTIC,
 
-    /** 海外種付（外国で外国種牡馬と行われた種付。種牡馬は `foreign_sire` に属性で持つ）。 */
+    /** 海外種付（外国で外国種牡馬と行われた種付。種牡馬は `foreignSire` に属性で持つ）。 */
     OVERSEAS,
 }

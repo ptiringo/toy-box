@@ -82,7 +82,7 @@ describe("apiPost / apiPatch / apiDelete", () => {
 
   it("ボディなしの POST は Content-Type を付けない", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ account_id: "a1" }), {
+      new Response(JSON.stringify({ accountId: "a1" }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       }),
@@ -126,7 +126,7 @@ describe("apiPost / apiPatch / apiDelete", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ error_code: "world-name-taken", status: 409 }), {
+        new Response(JSON.stringify({ errorCode: "world-name-taken", status: 409 }), {
           status: 409,
           headers: { "Content-Type": "application/problem+json" },
         }),
@@ -135,14 +135,14 @@ describe("apiPost / apiPatch / apiDelete", () => {
 
     await expect(apiPost("/api/worlds", token, { name: "重複" })).rejects.toMatchObject({
       status: 409,
-      problem: { error_code: "world-name-taken" },
+      problem: { errorCode: "world-name-taken" },
     });
   });
 });
 
 describe("errorMessage", () => {
   it("ApiError は problem の文言、それ以外は既定文言に写す", () => {
-    expect(errorMessage(new ApiError(409, { error_code: "world-name-taken" }), "既定")).toBe(
+    expect(errorMessage(new ApiError(409, { errorCode: "world-name-taken" }), "既定")).toBe(
       "同じ名前の世界が既にあります。",
     );
     expect(errorMessage(new Error("network"), "既定")).toBe("既定");

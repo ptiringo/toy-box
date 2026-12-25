@@ -21,7 +21,7 @@
 | [0009](0009-immutable-aggregates.md) | ドメイン集約はイミュータブルに保ち、状態遷移は新インスタンスで表す | Accepted |
 | [0010](0010-confine-aggregate-creation-to-domain-service.md) | 集約をまたぐ前提条件を持つ生成口はドメインサービスに封じ込める | Superseded by [0014](0014-self-validating-factory-over-confinement.md) |
 | [0011](0011-priority-via-projects-custom-field.md) | Issue 優先度を GitHub Projects のカスタムフィールドで管理する（ラベル運用を廃止） | Accepted |
-| [0012](0012-rest-naming-convention.md) | REST 命名規約を URL=camelCase / ボディ=snake_case に確定する | Accepted |
+| [0012](0012-rest-naming-convention.md) | REST 命名規約を URL=camelCase / ボディ=snake_case に確定する | Superseded by [0098](0098-rest-json-camel-case.md) |
 | [0013](0013-racehorse-registration-as-separate-context.md) | 競走馬登録(JRA)を JAIRS 中心ドメインから別の境界づけられたコンテキストとして分離する | Accepted |
 | [0014](0014-self-validating-factory-over-confinement.md) | 集約をまたぐ前提条件は自己検証ファクトリで検証し、生成口の封じ込めを行わない | Accepted |
 | [0015](0015-gradle-build-performance-tuning.md) | Gradle ビルド性能チューニング（build cache 採用・並列フォーク見送り）を実測で決める | Accepted |
@@ -107,3 +107,4 @@
 | [0095](0095-periodic-refactor-via-routines.md) | 意味の劣化を、routines の週次実行が出す小さなリファクタリング PR で直し続ける | Accepted |
 | [0096](0096-no-github-projects-from-cloud-sessions.md) | クラウドのセッションからは GitHub Project を操作せず、REST で済む操作だけを任せる | Accepted |
 | [0097](0097-impersonation-for-claude-sessions-only.md) | viewer SA への impersonation を Claude Code セッションだけに掛ける | Accepted |
+| [0098](0098-rest-json-camel-case.md) | REST API の JSON プロパティを camelCase に統一する | Accepted |

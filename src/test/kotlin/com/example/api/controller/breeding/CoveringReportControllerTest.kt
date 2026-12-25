@@ -77,8 +77,8 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
     private val validBody =
         """
         {
-            "stallion_breeding_registration_id": "11111111-1111-1111-1111-111111111111",
-            "covering_year": 2024
+            "stallionBreedingRegistrationId": "11111111-1111-1111-1111-111111111111",
+            "coveringYear": 2024
         }
         """
             .trimIndent()
@@ -102,7 +102,7 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
             .assertThat()
             .hasStatus(HttpStatus.CREATED)
             .bodyJson()
-            .extractingPath("$.submitted_late")
+            .extractingPath("$.submittedLate")
             .isEqualTo(true)
     }
 
@@ -122,7 +122,7 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("stallion-registration-not-found")
     }
 
@@ -146,7 +146,7 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("not-stallion")
     }
 
@@ -171,7 +171,7 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.CONFLICT)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("covering-report-already-submitted-for-year")
     }
 
@@ -195,7 +195,7 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
             .assertThat()
             .hasStatusOk()
             .bodyJson()
-            .extractingPath("$.submitted_late")
+            .extractingPath("$.submittedLate")
             .isEqualTo(true)
     }
 
@@ -212,7 +212,7 @@ class CoveringReportControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.NOT_FOUND)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("covering-report-not-found")
     }
 }

@@ -43,17 +43,17 @@ AIP-155 の `request_id`（ボディフィールド）は採らない。冪等�
 
 ## 命名規約（casing）
 
-URL とボディで casing を使い分ける。AIP の「URL はハードルール、ボディの JSON casing は自由」という非対称をそのまま反映したもの。経緯・却下案は [ADR-0012](../../docs/adr/0012-rest-naming-convention.md)。
+URL と JSON プロパティは lowerCamelCase に統一する。経緯は [ADR-0098](../../docs/adr/0098-rest-json-camel-case.md)。
 
 | 対象 | casing | 根拠 |
 |---|---|---|
 | URL コレクション識別子 | **camelCase** | [AIP-122](https://google.aip.dev/122) の must（`/api/bloodHorses`、`/api/breedingResults`）。アンダースコア・ハイフン不可 |
-| JSON ボディフィールド | **snake_case** | AIP は JSON casing を縛らない（[AIP-140](https://google.aip.dev/140) が must で縛るのは proto 定義 = snake_case）。意図的に snake_case を採用 |
+| JSON ボディフィールド | **camelCase** | リクエストとレスポンスで Kotlin のプロパティ名をそのまま使う（`registrationNumber`、`coveringYear` 等） |
 | カスタムメソッド動詞 | lowerCamelCase | [AIP-136](https://google.aip.dev/136)（`:registerName` 等） |
 
-- ボディの snake_case は `application.yml` の `spring.jackson.property-naming-strategy: SNAKE_CASE` で request/response bean に一括適用する。
-- **`ProblemDetail.properties` は `Map<String, Object>` で naming strategy が効かない**。problem+json の拡張キー（`error_code` / `sire_id` 等）は各 `toProblemDetail()` 群の `setProperty(...)` リテラルで直接 snake_case を書く。RFC 9457 の標準フィールド（`type` / `title` / `status` / `detail` / `instance`）は不変。
-- enum 値文字列（`MALE` 等）は naming strategy 非対象でそのまま。
+- DTO は Jackson の既定の命名を使い、OpenAPI のプロパティ名と実際の JSON を一致させる。
+- `ProblemDetail.properties` は Map なので、`setProperty(...)` に渡す拡張キーも直接 camelCase で書く（`errorCode` / `sireId` 等）。[RFC 9457 §4](https://www.rfc-editor.org/rfc/rfc9457.html#section-4) の推奨に従い、英字で始まる 3 文字以上の英数字とする。標準メンバー（`type` / `title` / `status` / `detail` / `instance`）はそのまま使う。
+- エラーコードの値（`horse-not-found` 等）と enum の値（`MALE` 等）は変換しない。
 
 ## リクエスト / レスポンス DTO とドメインの分離
 
@@ -93,7 +93,7 @@ VO で表す項目（番号・名前など）は素の文字列で DTO に受け
 - `Content-Type: application/problem+json` で返す
 - Spring の `org.springframework.http.ProblemDetail` を使う
 - 標準フィールド: `type` (URI) / `title` / `status` / `detail` / `instance`
-- 業務エラー固有の追加情報は拡張プロパティで保持する（例: `error_code` / `existing_id` 等。拡張キーは snake_case。前述「命名規約」を参照）
+- 業務エラー固有の追加情報は拡張プロパティで保持する（例: `errorCode` / `existingId` 等。拡張キーは camelCase。前述「命名規約」を参照）
 - `type` は当面 `urn:problem-type:{kebab-case-code}` 形式を用い、HTTP で公開する Resolvable URI ができたら差し替える
 
 ### リソース不在のステータス（404 vs 422）
@@ -103,9 +103,9 @@ VO で表す項目（番号・名前など）は素の文字列で DTO に受け
 | 参照の位置 | ステータス | 根拠 | 例 |
 |---|---|---|---|
 | URL パス上の操作対象が不在 | **404 Not Found** | パスで識別される対象そのものが無い | `/api/worlds/{worldId}/bloodHorses/{id}:registerName` の対象馬不在（`HorseNotFound`）、`BreedingResultNotFound` |
-| リクエストボディ内で参照する別リソースが不在 | **422 Unprocessable Entity** | リクエストは構文的に正しく処理されたが、ボディ内参照先が無く意味的に処理できない | `SireNotFound` / `DamNotFound`（`sire_id` / `dam_id`）、`BreedingRegistrationNotFound` |
+| リクエストボディ内で参照する別リソースが不在 | **422 Unprocessable Entity** | リクエストは構文的に正しく処理されたが、ボディ内参照先が無く意味的に処理できない | `SireNotFound` / `DamNotFound`（`sireId` / `damId`）、`BreedingRegistrationNotFound` |
 
-- **`error_code`（= `type` の URN 末尾）は 404 と 422 で共用しない**。同じリソースの不在でも、パス上の対象不在（404）とボディ内参照先不在（422）には別の値を割り当てる。同一 type が両方のステータスを持つと、クライアント側の場合分けが濁るため。命名の型は **ボディ参照は限定語・パス対象は一般語**。
+- **`errorCode`（= `type` の URN 末尾）は 404 と 422 で共用しない**。同じリソースの不在でも、パス上の対象不在（404）とボディ内参照先不在（422）には別の値を割り当てる。同一 type が両方のステータスを持つと、クライアント側の場合分けが濁るため。命名の型は **ボディ参照は限定語・パス対象は一般語**。
 
   | リソース | 404（パス上の対象不在） | 422（ボディ内参照先不在） |
   |---|---|---|

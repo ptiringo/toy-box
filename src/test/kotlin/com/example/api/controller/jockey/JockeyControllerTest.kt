@@ -86,15 +86,15 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                     .post()
                     .uri("/api/worlds/{worldId}/jockeys", worldId)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("""{"first_name":"武","last_name":"豊"}""")
+                    .content("""{"firstName":"武","lastName":"豊"}""")
                     .assertThat()
                     .hasStatus(HttpStatus.CREATED)
                     .bodyJson()
 
             // リソース表現（JockeyResponse）の全項目が返ること（ADR-0008）
             response.extractingPath("$.id").isEqualTo(savedJockey.id.value.toString())
-            response.extractingPath("$.first_name").isEqualTo("武")
-            response.extractingPath("$.last_name").isEqualTo("豊")
+            response.extractingPath("$.firstName").isEqualTo("武")
+            response.extractingPath("$.lastName").isEqualTo("豊")
         }
     }
 
@@ -109,12 +109,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .post()
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"first_name":"","last_name":"豊"}""")
+                .content("""{"firstName":"","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("blank-first-name")
         }
 
@@ -127,12 +127,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .post()
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"first_name":"武","last_name":""}""")
+                .content("""{"firstName":"武","lastName":""}""")
                 .assertThat()
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("blank-last-name")
         }
 
@@ -146,12 +146,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .post()
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"first_name":"武","last_name":"豊"}""")
+                .content("""{"firstName":"武","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.existing_id")
+                .extractingPath("$.existingId")
                 .isEqualTo(existing.id.value.toString())
         }
     }
@@ -174,12 +174,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
 
             // 読み取り経路（Get）も書き込み経路と同一のリソース表現を返す（ADR-0008）
             response.extractingPath("$.id").isEqualTo(id.toString())
-            response.extractingPath("$.first_name").isEqualTo("武")
-            response.extractingPath("$.last_name").isEqualTo("豊")
+            response.extractingPath("$.firstName").isEqualTo("武")
+            response.extractingPath("$.lastName").isEqualTo("豊")
         }
 
         @Test
-        fun `存在しないIDで 404 と jockey_id 付きの problem+json が返ること`() {
+        fun `存在しないIDで 404 と jockeyId 付きの problem+json が返ること`() {
             val id = generateId()
             every { getJockey(any<Actor>(), GetJockeyQuery(id)) } returns Err(JockeyNotFound(id))
 
@@ -190,7 +190,7 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.jockey_id")
+                .extractingPath("$.jockeyId")
                 .isEqualTo(id.toString())
         }
     }
@@ -208,7 +208,7 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Idempotency-Key", "key-from-client")
-                .content("""{"first_name":"武","last_name":"豊"}""")
+                .content("""{"firstName":"武","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.CREATED)
 
@@ -228,7 +228,7 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .post()
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"first_name":"武","last_name":"豊"}""")
+                .content("""{"firstName":"武","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.CREATED)
 
@@ -242,12 +242,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Idempotency-Key", "")
-                .content("""{"first_name":"武","last_name":"豊"}""")
+                .content("""{"firstName":"武","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("idempotency-key-blank")
         }
 
@@ -260,12 +260,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Idempotency-Key", tooLong)
-                .content("""{"first_name":"武","last_name":"豊"}""")
+                .content("""{"firstName":"武","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("idempotency-key-too-long")
         }
 
@@ -279,12 +279,12 @@ class JockeyControllerTest(val mockMvc: MockMvc) {
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Idempotency-Key", "key-reused")
-                .content("""{"first_name":"武","last_name":"豊"}""")
+                .content("""{"firstName":"武","lastName":"豊"}""")
                 .assertThat()
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("idempotency-key-reused")
         }
     }

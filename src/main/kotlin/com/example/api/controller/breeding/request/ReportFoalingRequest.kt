@@ -48,7 +48,7 @@ fun ReportFoalingRequest.toOutcome(): Result<FoalingOutcome, ProblemDetail> =
                     status = HttpStatus.BAD_REQUEST,
                     code = "unexpected-twin-foaling-date",
                     title = "Unexpected twin foaling date",
-                    detail = "twin_foaling_date は生産（LIVE_FOAL）のときだけ指定できます。",
+                    detail = "twinFoalingDate は生産（LIVE_FOAL）のときだけ指定できます。",
                 ),
             )
         else -> outcomeOf()
@@ -72,7 +72,7 @@ private fun ReportFoalingRequest.outcomeOf(): Result<FoalingOutcome, ProblemDeta
                         status = HttpStatus.BAD_REQUEST,
                         code = "missing-foaling-date",
                         title = "Missing foaling date",
-                        detail = "生産（LIVE_FOAL）のときは foaling_date が必須です。",
+                        detail = "生産（LIVE_FOAL）のときは foalingDate が必須です。",
                     ),
                 )
             } else {

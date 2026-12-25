@@ -9,7 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema
 import java.time.LocalDate
 
 /**
- * `POST /api/blood_horses:registerImported` のリクエストボディ。
+ * `POST /api/worlds/{worldId}/bloodHorses:registerImported` のリクエストボディ。
  *
  * 輸入馬・基礎輸入馬の登録申請フォームに相当する。内国産馬（[RegisterBloodHorseRequest]）と異なり父母 ID・DNA 判定は受け取らず、
  * 代わりに原産国・揚陸日を受け取る。enum 項目（性・毛色・品種）は HTTP 契約専用の `〜Dto` enum で受け取り、ドメイン enum への変換は [toCommand] が
