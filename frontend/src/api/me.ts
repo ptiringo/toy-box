@@ -1,8 +1,8 @@
 import { apiPost, type GetToken } from "./client";
 
-/** バックの MeResponse（accountId は wire 上 snake_case）。 */
+/** バックの MeResponse。 */
 export type Me = {
-  account_id: string;
+  accountId: string;
 };
 
 // uid ごとの実行中／成功済み Promise。StrictMode の二重発火と再マウントを 1 リクエストに畳む。

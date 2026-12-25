@@ -5,14 +5,14 @@ import { useAuth } from "../auth/AuthContext";
 import { breedLabels, coatColors, coatLabels, label, sexLabels } from "../labels";
 import { useWorlds } from "../worlds/useWorlds";
 
-// バックの BloodHorseSummaryResponse（snake_case）に対応する行の型。
+// バックの BloodHorseSummaryResponse（camelCase）に対応する行の型。
 type BloodHorseSummary = {
   id: string;
-  registration_number: string;
+  registrationNumber: string;
   sex: string;
-  coat_color: string;
-  breed_type: string;
-  date_of_birth: string;
+  coatColor: string;
+  breedType: string;
+  dateOfBirth: string;
   breeder: string;
   name: string | null;
 };
@@ -114,7 +114,7 @@ export function BloodHorseListPage() {
             {rows.map((h) => (
               <tr key={h.id}>
                 <td data-label="登録番号">
-                  <span className="reg-no">{h.registration_number}</span>
+                  <span className="reg-no">{h.registrationNumber}</span>
                 </td>
                 <td data-label="馬名">
                   <span className="horse-name" data-unnamed={h.name === null}>
@@ -126,15 +126,15 @@ export function BloodHorseListPage() {
                   <span className="coat">
                     <span
                       className="coat__dot"
-                      style={{ background: coatColors[h.coat_color] ?? "var(--line)" }}
+                      style={{ background: coatColors[h.coatColor] ?? "var(--line)" }}
                       aria-hidden="true"
                     />
-                    {label(coatLabels, h.coat_color)}
+                    {label(coatLabels, h.coatColor)}
                   </span>
                 </td>
-                <td data-label="品種">{label(breedLabels, h.breed_type)}</td>
+                <td data-label="品種">{label(breedLabels, h.breedType)}</td>
                 <td data-label="生年月日">
-                  <span className="dob">{h.date_of_birth}</span>
+                  <span className="dob">{h.dateOfBirth}</span>
                 </td>
                 <td data-label="生産者">{h.breeder}</td>
               </tr>

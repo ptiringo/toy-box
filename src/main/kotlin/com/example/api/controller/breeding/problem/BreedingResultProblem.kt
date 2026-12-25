@@ -38,37 +38,37 @@ fun RecordCoveringUseCaseError.toProblemDetail(): ProblemDetail =
             badRequest(
                 "invalid-covering-certificate-number",
                 "Invalid covering certificate number",
-                "certificate_number は空であってはいけません。",
+                "certificateNumber は空であってはいけません。",
             )
         RecordCoveringUseCaseError.InvalidCoveringPlace ->
             badRequest(
                 "invalid-covering-place",
                 "Invalid covering place",
-                "covering_place は空であってはいけません。",
+                "coveringPlace は空であってはいけません。",
             )
         RecordCoveringUseCaseError.InvalidStudCertificateNumber ->
             badRequest(
                 "invalid-stud-certificate-number",
                 "Invalid stud certificate number",
-                "stud_certificate.number は空であってはいけません。",
+                "studCertificate.number は空であってはいけません。",
             )
         RecordCoveringUseCaseError.InvalidValidRegion ->
             badRequest(
                 "invalid-valid-region",
                 "Invalid valid region",
-                "stud_certificate.valid_regions の各区域名は空であってはいけません。",
+                "studCertificate.validRegions の各区域名は空であってはいけません。",
             )
         RecordCoveringUseCaseError.InvalidValidityPeriod ->
             badRequest(
                 "invalid-validity-period",
                 "Invalid validity period",
-                "stud_certificate の有効期間の終点は起点以降でなければなりません。",
+                "studCertificate の有効期間の終点は起点以降でなければなりません。",
             )
         RecordCoveringUseCaseError.EmptyValidRegions ->
             badRequest(
                 "empty-valid-regions",
                 "Empty valid regions",
-                "stud_certificate.valid_regions は 1 つ以上指定してください。",
+                "studCertificate.validRegions は 1 つ以上指定してください。",
             )
         is RecordCoveringUseCaseError.BreedingRegistrationNotFound ->
             problem(
@@ -77,7 +77,7 @@ fun RecordCoveringUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding registration not found",
                     detail = "種付対象として指定された繁殖登録が存在しません。",
                 )
-                .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+                .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
         is RecordCoveringUseCaseError.StallionRegistrationNotFound ->
             problem(
                     status = HttpStatus.UNPROCESSABLE_CONTENT,
@@ -85,7 +85,7 @@ fun RecordCoveringUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Stallion registration not found",
                     detail = "配合相手として指定された種牡馬の繁殖登録が存在しません。",
                 )
-                .apply { setProperty("stallion_registration_id", stallionRegistrationId) }
+                .apply { setProperty("stallionRegistrationId", stallionRegistrationId) }
         is RecordCoveringUseCaseError.PreconditionViolated -> cause.toProblemDetail()
     }
 
@@ -113,8 +113,8 @@ private fun RecordCoveringError.toProblemDetail(): ProblemDetail =
                     detail = "この繁殖牝馬には指定された繁殖年の繁殖成績が既に記録されています。",
                 )
                 .apply {
-                    setProperty("breeding_year", year.value)
-                    setProperty("existing_breeding_result_id", existingBreedingResultId.value)
+                    setProperty("breedingYear", year.value)
+                    setProperty("existingBreedingResultId", existingBreedingResultId.value)
                 }
         is RecordCoveringError.InvalidCovering -> cause.toProblemDetail()
     }
@@ -135,9 +135,9 @@ private fun CoveringValidityError.toProblemDetail(): ProblemDetail =
                     detail = "種付日が種畜証明書の有効期間外です。",
                 )
                 .apply {
-                    setProperty("covering_date", coveringDate)
-                    setProperty("valid_period_start", validPeriod.start)
-                    setProperty("valid_period_end", validPeriod.end)
+                    setProperty("coveringDate", coveringDate)
+                    setProperty("validPeriodStart", validPeriod.start)
+                    setProperty("validPeriodEnd", validPeriod.end)
                 }
         is CoveringValidityError.OutsideValidRegion ->
             problem(
@@ -147,8 +147,8 @@ private fun CoveringValidityError.toProblemDetail(): ProblemDetail =
                     detail = "種付場所が種畜証明書の有効区域外です。",
                 )
                 .apply {
-                    setProperty("covering_place", coveringPlace.value)
-                    setProperty("valid_regions", validRegions.map { it.value })
+                    setProperty("coveringPlace", coveringPlace.value)
+                    setProperty("validRegions", validRegions.map { it.value })
                 }
     }
 
@@ -172,19 +172,19 @@ fun RecordOverseasCoveringUseCaseError.toProblemDetail(): ProblemDetail =
             badRequest(
                 "blank-foreign-sire-stud-book-country",
                 "Foreign sire stud book country is blank",
-                "covering.sire.stud_book_country は空であってはいけません。",
+                "covering.sire.studBookCountry は空であってはいけません。",
             )
         RecordOverseasCoveringUseCaseError.BlankCoveringCountry ->
             badRequest(
                 "blank-covering-country",
                 "Covering country is blank",
-                "covering.covering_country は空であってはいけません。",
+                "covering.coveringCountry は空であってはいけません。",
             )
         RecordOverseasCoveringUseCaseError.BlankProofNumber ->
             badRequest(
                 "blank-foreign-covering-proof-number",
                 "Foreign covering proof number is blank",
-                "covering.proof_number は空であってはいけません。",
+                "covering.proofNumber は空であってはいけません。",
             )
         is RecordOverseasCoveringUseCaseError.BreedingRegistrationNotFound ->
             problem(
@@ -193,7 +193,7 @@ fun RecordOverseasCoveringUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding registration not found",
                     detail = "種付対象として指定された繁殖登録が存在しません。",
                 )
-                .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+                .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
         is RecordOverseasCoveringUseCaseError.PreconditionViolated ->
             when (val violation = cause) {
                 RecordOverseasCoveringError.NotBroodmare ->
@@ -211,9 +211,9 @@ fun RecordOverseasCoveringUseCaseError.toProblemDetail(): ProblemDetail =
                             detail = "この繁殖牝馬には指定された繁殖年の繁殖成績が既に記録されています。",
                         )
                         .apply {
-                            setProperty("breeding_year", violation.year.value)
+                            setProperty("breedingYear", violation.year.value)
                             setProperty(
-                                "existing_breeding_result_id",
+                                "existingBreedingResultId",
                                 violation.existingBreedingResultId.value,
                             )
                         }
@@ -236,7 +236,7 @@ fun RecordUncoveredUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding registration not found",
                     detail = "種付せずの記録対象として指定された繁殖登録が存在しません。",
                 )
-                .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+                .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
         is RecordUncoveredUseCaseError.PreconditionViolated -> cause.toProblemDetail()
     }
 
@@ -257,8 +257,8 @@ private fun RecordUncoveredError.toProblemDetail(): ProblemDetail =
                     detail = "この繁殖牝馬には指定された繁殖年の繁殖成績が既に記録されています。",
                 )
                 .apply {
-                    setProperty("breeding_year", year.value)
-                    setProperty("existing_breeding_result_id", existingBreedingResultId.value)
+                    setProperty("breedingYear", year.value)
+                    setProperty("existingBreedingResultId", existingBreedingResultId.value)
                 }
     }
 
@@ -278,7 +278,7 @@ fun ReportFoalingUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding result not found",
                     detail = "報告対象として指定された繁殖成績が存在しません。",
                 )
-                .apply { setProperty("breeding_result_id", breedingResultId) }
+                .apply { setProperty("breedingResultId", breedingResultId) }
         is ReportFoalingUseCaseError.AlreadyReported ->
             problem(
                 status = HttpStatus.CONFLICT,
@@ -293,7 +293,7 @@ fun ReportFoalingUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Concurrent modification",
                     detail = "対象の繁殖成績が他の更新と競合しました。最新の状態を取得してやり直してください。",
                 )
-                .apply { setProperty("breeding_result_id", breedingResultId) }
+                .apply { setProperty("breedingResultId", breedingResultId) }
     }
 
 /**
@@ -313,7 +313,7 @@ fun SubmitBreedingReportUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding result not found",
                     detail = "提出対象として指定された繁殖成績が存在しません。",
                 )
-                .apply { setProperty("breeding_result_id", breedingResultId) }
+                .apply { setProperty("breedingResultId", breedingResultId) }
         is SubmitBreedingReportUseCaseError.PreconditionViolated -> cause.toProblemDetail()
         is SubmitBreedingReportUseCaseError.ConcurrentModification ->
             problem(
@@ -322,7 +322,7 @@ fun SubmitBreedingReportUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Concurrent modification",
                     detail = "対象の繁殖成績が他の更新と競合しました。最新の状態を取得してやり直してください。",
                 )
-                .apply { setProperty("breeding_result_id", breedingResultId) }
+                .apply { setProperty("breedingResultId", breedingResultId) }
     }
 
 /**
@@ -340,7 +340,7 @@ fun BreedingResultNotFound.toProblemDetail(): ProblemDetail =
             title = "Breeding result not found",
             detail = "指定された ID の繁殖成績は存在しません。",
         )
-        .apply { setProperty("breeding_result_id", id) }
+        .apply { setProperty("breedingResultId", id) }
 
 private fun SubmitBreedingReportError.toProblemDetail(): ProblemDetail =
     when (this) {
@@ -358,5 +358,5 @@ private fun SubmitBreedingReportError.toProblemDetail(): ProblemDetail =
                     title = "Breeding report already submitted",
                     detail = "この繁殖成績の報告は既に提出されています。",
                 )
-                .apply { setProperty("report_submitted_on", submittedOn) }
+                .apply { setProperty("reportSubmittedOn", submittedOn) }
     }

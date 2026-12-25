@@ -56,7 +56,7 @@ class SecurityConfigTest(val restTestClient: RestTestClient) : PostgresContainer
             .isEqualTo("Unauthenticated")
             .jsonPath("$.status")
             .isEqualTo(401)
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("unauthenticated")
     }
 
@@ -72,7 +72,7 @@ class SecurityConfigTest(val restTestClient: RestTestClient) : PostgresContainer
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("unauthenticated")
     }
 

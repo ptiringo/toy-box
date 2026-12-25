@@ -28,7 +28,7 @@ fun JockeyRegistrationError.toProblemDetail(): ProblemDetail =
                     title = "Duplicate jockey",
                     detail = "同姓同名のジョッキーが既に登録されています。",
                 )
-                .apply { setProperty("existing_id", existingId.value) }
+                .apply { setProperty("existingId", existingId.value) }
         is JockeyRegistrationError.IdempotencyKeyReused ->
             problem(
                 status = HttpStatus.UNPROCESSABLE_CONTENT,
@@ -51,7 +51,7 @@ fun JockeyNotFound.toProblemDetail(): ProblemDetail =
             title = "Jockey not found",
             detail = "指定された ID のジョッキーは存在しません。",
         )
-        .apply { setProperty("jockey_id", id) }
+        .apply { setProperty("jockeyId", id) }
 
 /**
  * [IdempotencyKeyValidationError]（`Idempotency-Key` ヘッダの形式不備）を 400 Bad Request の [ProblemDetail] に
@@ -85,13 +85,13 @@ private fun JockeyValidationError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "blank-first-name",
                 title = "First name is blank",
-                detail = "first_name は空であってはいけません。",
+                detail = "firstName は空であってはいけません。",
             )
         JockeyValidationError.BlankLastName ->
             problem(
                 status = HttpStatus.BAD_REQUEST,
                 code = "blank-last-name",
                 title = "Last name is blank",
-                detail = "last_name は空であってはいけません。",
+                detail = "lastName は空であってはいけません。",
             )
     }

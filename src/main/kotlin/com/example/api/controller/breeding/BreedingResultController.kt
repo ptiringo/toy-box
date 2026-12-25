@@ -129,7 +129,7 @@ class BreedingResultController(
                 ),
                 ApiResponse(
                     responseCode = "400",
-                    description = "入力値が不正（種付証明書番号がブランク、種付の type が欠ける、種付せずなのに breeding_year が欠けるなど）",
+                    description = "入力値が不正（種付証明書番号がブランク、種付の type が欠ける、種付せずなのに breedingYear が欠けるなど）",
                     content =
                         [
                             Content(
@@ -215,7 +215,7 @@ class BreedingResultController(
                     responseCode = "400",
                     description =
                         "入力値が不正（生産なのに分娩日が欠けている missing-foaling-date、" +
-                            "生産以外で twin_foaling_date を送った unexpected-twin-foaling-date など）",
+                            "生産以外で twinFoalingDate を送った unexpected-twin-foaling-date など）",
                     content =
                         [
                             Content(
@@ -271,7 +271,7 @@ class BreedingResultController(
         description =
             "繁殖成績報告書（様式第14号）の年次提出を記録し、更新後の繁殖成績リソースを返す。提出日時はサーバー時刻" +
                 "（コマンドの発生時刻）を日本の暦日に写した提出日として扱う。期限（繁殖年の翌年5/31）超過の提出も" +
-                "拒否せず受理し、期限超過（report_submitted_late）として応答に表れる。業務ルール違反時は RFC 9457 " +
+                "拒否せず受理し、期限超過（reportSubmittedLate）として応答に表れる。業務ルール違反時は RFC 9457 " +
                 "形式の problem+json を返す。",
         tags = ["BreedingResult"],
         responses =

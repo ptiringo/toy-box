@@ -33,7 +33,7 @@ private fun registrationNumberAlreadyTaken(registrationNumber: String): ProblemD
             title = "Registration number already taken",
             detail = "申請された血統登録番号は既に他の軽種馬に採番されています。",
         )
-        .apply { setProperty("registration_number", registrationNumber) }
+        .apply { setProperty("registrationNumber", registrationNumber) }
 
 /**
  * [NameHorseUseCaseError] を RFC 9457 (`application/problem+json`) の [ProblemDetail] に変換する。
@@ -61,7 +61,7 @@ fun NameHorseUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Horse not found",
                     detail = "命名対象として指定された軽種馬が存在しません。",
                 )
-                .apply { setProperty("blood_horse_id", bloodHorseId) }
+                .apply { setProperty("bloodHorseId", bloodHorseId) }
         is NameHorseUseCaseError.AlreadyNamed ->
             problem(
                     status = HttpStatus.CONFLICT,
@@ -69,7 +69,7 @@ fun NameHorseUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Horse already named",
                     detail = "対象の軽種馬は既に命名済みのため、再命名はできません。",
                 )
-                .apply { setProperty("current_name", currentName) }
+                .apply { setProperty("currentName", currentName) }
         is NameHorseUseCaseError.NameAlreadyTaken ->
             problem(
                     status = HttpStatus.CONFLICT,
@@ -85,7 +85,7 @@ fun NameHorseUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Inspection not found",
                     detail = "命名対象の軽種馬に紐づく審査が見つかりません。",
                 )
-                .apply { setProperty("inspection_id", inspectionId) }
+                .apply { setProperty("inspectionId", inspectionId) }
         is NameHorseUseCaseError.ConcurrentModification ->
             problem(
                     status = HttpStatus.CONFLICT,
@@ -93,7 +93,7 @@ fun NameHorseUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Concurrent modification",
                     detail = "対象の軽種馬が他の更新と競合しました。最新の状態を取得してやり直してください。",
                 )
-                .apply { setProperty("blood_horse_id", bloodHorseId) }
+                .apply { setProperty("bloodHorseId", bloodHorseId) }
     }
 
 /**
@@ -101,7 +101,7 @@ fun NameHorseUseCaseError.toProblemDetail(): ProblemDetail =
  *
  * - VO 検証エラーは入力不正として 400 Bad Request
  * - 申請された血統登録番号が既に他の軽種馬で採番済みは、原簿の既存登録番号と衝突するため 409 Conflict
- * - 父母の不在（ボディ内 sire_id / dam_id の参照先不在）・ドメイン前提条件違反は、整った入力だが意味的に 処理できないため 422 Unprocessable
+ * - 父母の不在（ボディ内 sireId / damId の参照先不在）・ドメイン前提条件違反は、整った入力だが意味的に 処理できないため 422 Unprocessable
  *   Entity（判断基準は ADR-0018 / ADR-0021、api-design.md「404 vs 422」）
  */
 fun RegisterInStudBookUseCaseError.toProblemDetail(): ProblemDetail =
@@ -111,7 +111,7 @@ fun RegisterInStudBookUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-registration-number",
                 title = "Invalid registration number",
-                detail = "registration_number は空であってはいけません。",
+                detail = "registrationNumber は空であってはいけません。",
             )
         is RegisterInStudBookUseCaseError.RegistrationNumberAlreadyTaken ->
             registrationNumberAlreadyTaken(registrationNumber)
@@ -120,7 +120,7 @@ fun RegisterInStudBookUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-microchip-number",
                 title = "Invalid microchip number",
-                detail = "microchip_number は 15 桁の数字でなければなりません。",
+                detail = "microchipNumber は 15 桁の数字でなければなりません。",
             )
         RegisterInStudBookUseCaseError.BlankBreeder ->
             problem(
@@ -136,7 +136,7 @@ fun RegisterInStudBookUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Sire not found",
                     detail = "父として指定された軽種馬が存在しません。",
                 )
-                .apply { setProperty("sire_id", sireId) }
+                .apply { setProperty("sireId", sireId) }
         is RegisterInStudBookUseCaseError.DamNotFound ->
             problem(
                     status = HttpStatus.UNPROCESSABLE_CONTENT,
@@ -144,7 +144,7 @@ fun RegisterInStudBookUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Dam not found",
                     detail = "母として指定された軽種馬が存在しません。",
                 )
-                .apply { setProperty("dam_id", damId) }
+                .apply { setProperty("damId", damId) }
         is RegisterInStudBookUseCaseError.PreconditionViolated -> cause.toProblemDetail()
     }
 
@@ -208,7 +208,7 @@ fun RegisterImportedHorseUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-registration-number",
                 title = "Invalid registration number",
-                detail = "registration_number は空であってはいけません。",
+                detail = "registrationNumber は空であってはいけません。",
             )
         is RegisterImportedHorseUseCaseError.RegistrationNumberAlreadyTaken ->
             registrationNumberAlreadyTaken(registrationNumber)
@@ -217,7 +217,7 @@ fun RegisterImportedHorseUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-microchip-number",
                 title = "Invalid microchip number",
-                detail = "microchip_number は 15 桁の数字でなければなりません。",
+                detail = "microchipNumber は 15 桁の数字でなければなりません。",
             )
         RegisterImportedHorseUseCaseError.BlankBreeder ->
             problem(
@@ -231,7 +231,7 @@ fun RegisterImportedHorseUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "blank-origin-country",
                 title = "Origin country is blank",
-                detail = "origin_country は空であってはいけません。",
+                detail = "originCountry は空であってはいけません。",
             )
     }
 
@@ -249,7 +249,7 @@ fun RegisterCarriedOverHorseUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-registration-number",
                 title = "Invalid registration number",
-                detail = "registration_number は空であってはいけません。",
+                detail = "registrationNumber は空であってはいけません。",
             )
         is RegisterCarriedOverHorseUseCaseError.RegistrationNumberAlreadyTaken ->
             registrationNumberAlreadyTaken(registrationNumber)
@@ -258,7 +258,7 @@ fun RegisterCarriedOverHorseUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-microchip-number",
                 title = "Invalid microchip number",
-                detail = "microchip_number は 15 桁の数字でなければなりません。",
+                detail = "microchipNumber は 15 桁の数字でなければなりません。",
             )
         RegisterCarriedOverHorseUseCaseError.BlankBreeder ->
             problem(
@@ -286,7 +286,7 @@ fun RegisterBroughtInFoalUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-registration-number",
                 title = "Invalid registration number",
-                detail = "registration_number は空であってはいけません。",
+                detail = "registrationNumber は空であってはいけません。",
             )
         is RegisterBroughtInFoalUseCaseError.RegistrationNumberAlreadyTaken ->
             registrationNumberAlreadyTaken(registrationNumber)
@@ -295,7 +295,7 @@ fun RegisterBroughtInFoalUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-microchip-number",
                 title = "Invalid microchip number",
-                detail = "microchip_number は 15 桁の数字でなければなりません。",
+                detail = "microchipNumber は 15 桁の数字でなければなりません。",
             )
         RegisterBroughtInFoalUseCaseError.BlankBreeder ->
             problem(
@@ -311,7 +311,7 @@ fun RegisterBroughtInFoalUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Referenced breeding result not found",
                     detail = "産駒が生じた繁殖成績として指定された繁殖成績が存在しません。",
                 )
-                .apply { setProperty("breeding_result_id", breedingResultId) }
+                .apply { setProperty("breedingResultId", breedingResultId) }
         is RegisterBroughtInFoalUseCaseError.BreedingRegistrationNotFound ->
             problem(
                     status = HttpStatus.UNPROCESSABLE_CONTENT,
@@ -319,7 +319,7 @@ fun RegisterBroughtInFoalUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding registration not found",
                     detail = "繁殖成績が紐づく繁殖登録が存在しません。",
                 )
-                .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+                .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
         is RegisterBroughtInFoalUseCaseError.DamNotFound ->
             problem(
                     status = HttpStatus.UNPROCESSABLE_CONTENT,
@@ -327,7 +327,7 @@ fun RegisterBroughtInFoalUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Dam not found",
                     detail = "繁殖登録の繁殖牝馬として参照される軽種馬が存在しません。",
                 )
-                .apply { setProperty("dam_id", damId) }
+                .apply { setProperty("damId", damId) }
         is RegisterBroughtInFoalUseCaseError.PreconditionViolated -> cause.toProblemDetail()
     }
 
@@ -375,4 +375,4 @@ fun BloodHorseNotFound.toProblemDetail(): ProblemDetail =
             title = "Horse not found",
             detail = "指定された ID の軽種馬は存在しません。",
         )
-        .apply { setProperty("blood_horse_id", id) }
+        .apply { setProperty("bloodHorseId", id) }

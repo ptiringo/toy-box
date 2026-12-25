@@ -72,18 +72,18 @@ class GlobalExceptionHandlerTest(val mockMvc: MockMvc) {
 
     @Test
     fun `必須フィールド欠落のリクエストボディで 400 と規約付与済みの problem+json が返ること`() {
-        // last_name が欠落しており Jackson のデシリアライズに失敗する。
-        // フレームワーク標準例外由来でも funnel で error_code 規約が付与される。
+        // lastName が欠落しており Jackson のデシリアライズに失敗する。
+        // フレームワーク標準例外由来でも funnel で errorCode 規約が付与される。
         tester
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武"}""")
+            .content("""{"firstName":"武"}""")
             .assertThat()
             .hasStatus(HttpStatus.BAD_REQUEST)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("bad-request")
     }
 
@@ -98,12 +98,12 @@ class GlobalExceptionHandlerTest(val mockMvc: MockMvc) {
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武","last_name":"豊"}""")
+            .content("""{"firstName":"武","lastName":"豊"}""")
             .assertThat()
             .hasStatus(HttpStatus.CONFLICT)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("duplicate-jockey")
     }
 
@@ -118,19 +118,19 @@ class GlobalExceptionHandlerTest(val mockMvc: MockMvc) {
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武","last_name":"豊"}""")
+            .content("""{"firstName":"武","lastName":"豊"}""")
             .assertThat()
             .hasStatus(HttpStatus.FORBIDDEN)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("account-not-provisioned")
 
         tester
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武","last_name":"豊"}""")
+            .content("""{"firstName":"武","lastName":"豊"}""")
             .assertThat()
             .bodyJson()
             .extractingPath("$.type")
@@ -147,22 +147,22 @@ class GlobalExceptionHandlerTest(val mockMvc: MockMvc) {
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武","last_name":"豊"}""")
+            .content("""{"firstName":"武","lastName":"豊"}""")
             .assertThat()
             .hasStatus(HttpStatus.NOT_FOUND)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("world-not-found")
 
         tester
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武","last_name":"豊"}""")
+            .content("""{"firstName":"武","lastName":"豊"}""")
             .assertThat()
             .bodyJson()
-            .extractingPath("$.world_id")
+            .extractingPath("$.worldId")
             .isEqualTo(worldId.toString())
     }
 
@@ -175,12 +175,12 @@ class GlobalExceptionHandlerTest(val mockMvc: MockMvc) {
             .post()
             .uri("/api/worlds/{worldId}/jockeys", worldId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"first_name":"武","last_name":"豊"}""")
+            .content("""{"firstName":"武","lastName":"豊"}""")
             .assertThat()
             .hasStatus(HttpStatus.INTERNAL_SERVER_ERROR)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("internal-server-error")
     }
 }

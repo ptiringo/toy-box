@@ -44,7 +44,7 @@ describe("RequireProvisioned", () => {
   });
 
   it("成功したら子ルートを描く", async () => {
-    provisionMock.mockResolvedValue({ account_id: "a1" });
+    provisionMock.mockResolvedValue({ accountId: "a1" });
 
     renderGuard();
 
@@ -55,7 +55,7 @@ describe("RequireProvisioned", () => {
 
   it("失敗したらエラーを出し、再試行でもう一度呼ぶ", async () => {
     provisionMock.mockRejectedValueOnce(
-      new ApiError(403, { error_code: "account-not-provisioned" }),
+      new ApiError(403, { errorCode: "account-not-provisioned" }),
     );
 
     renderGuard();
@@ -66,7 +66,7 @@ describe("RequireProvisioned", () => {
       );
     });
 
-    provisionMock.mockResolvedValue({ account_id: "a1" });
+    provisionMock.mockResolvedValue({ accountId: "a1" });
     await userEvent.click(screen.getByRole("button", { name: "再試行" }));
 
     await waitFor(() => {
@@ -76,7 +76,7 @@ describe("RequireProvisioned", () => {
 
   it("セットアップに失敗したらログアウトできる", async () => {
     provisionMock.mockRejectedValueOnce(
-      new ApiError(401, { error_code: "account-not-provisioned" }),
+      new ApiError(401, { errorCode: "account-not-provisioned" }),
     );
 
     renderGuard();

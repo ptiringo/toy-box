@@ -4,7 +4,7 @@ import { provisionMe } from "./me";
 const token = async () => "id-token-123";
 
 function okResponse(): Response {
-  return new Response(JSON.stringify({ account_id: "a1" }), {
+  return new Response(JSON.stringify({ accountId: "a1" }), {
     status: 200,
     headers: { "Content-Type": "application/json" },
   });
@@ -17,8 +17,8 @@ describe("provisionMe", () => {
 
     const [a, b] = await Promise.all([provisionMe("uid-1", token), provisionMe("uid-1", token)]);
 
-    expect(a).toEqual({ account_id: "a1" });
-    expect(b).toEqual({ account_id: "a1" });
+    expect(a).toEqual({ accountId: "a1" });
+    expect(b).toEqual({ accountId: "a1" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -32,7 +32,7 @@ describe("provisionMe", () => {
 
     // 失敗をキャッシュしないので、再試行ボタン相当の呼び直しでもう一度リクエストが飛ぶ。
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(okResponse()));
-    await expect(provisionMe("uid-3", token)).resolves.toEqual({ account_id: "a1" });
+    await expect(provisionMe("uid-3", token)).resolves.toEqual({ accountId: "a1" });
   });
 
   it("成功は覚えるので、再マウント相当の呼び直しではリクエストしない", async () => {

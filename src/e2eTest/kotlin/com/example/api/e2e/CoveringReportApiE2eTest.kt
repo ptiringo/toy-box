@@ -53,11 +53,11 @@ class CoveringReportApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("covering-report-not-found")
             .jsonPath("$.status")
             .isEqualTo(404)
-            .jsonPath("$.covering_report_id")
+            .jsonPath("$.coveringReportId")
             .isEqualTo(missingId)
     }
 
@@ -82,8 +82,8 @@ class CoveringReportApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
                     mapOf(
-                        "stallion_breeding_registration_id" to stallionRegistrationId,
-                        "covering_year" to 2024,
+                        "stallionBreedingRegistrationId" to stallionRegistrationId,
+                        "coveringYear" to 2024,
                     ),
                 )
                 .exchange()
@@ -105,16 +105,16 @@ class CoveringReportApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .expectBody()
             .jsonPath("$.id")
             .isEqualTo(reportId)
-            .jsonPath("$.stallion_breeding_registration_id")
+            .jsonPath("$.stallionBreedingRegistrationId")
             .isEqualTo(stallionRegistrationId)
-            .jsonPath("$.covering_year")
+            .jsonPath("$.coveringYear")
             .isEqualTo(2024)
             // 提出日はサーバー時刻（JST の暦日）。列として保存される。
-            .jsonPath("$.submitted_on")
+            .jsonPath("$.submittedOn")
             .isNotEmpty
             // 期限超過は列を持たない導出値。種付年 2024 の期限は当年 9/30 で既に過ぎているため、
             // いつ実行しても超過側に落ちる（実行日に依存しない）。
-            .jsonPath("$.submitted_late")
+            .jsonPath("$.submittedLate")
             .isEqualTo(true)
     }
 }

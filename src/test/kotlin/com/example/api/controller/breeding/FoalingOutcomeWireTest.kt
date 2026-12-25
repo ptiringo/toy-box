@@ -65,7 +65,7 @@ class FoalingOutcomeWireTest {
         val problem = ReportFoalingRequest(FoalingOutcomeDto.LIVE_FOAL, null).toOutcome().getError()
 
         assert(problem != null)
-        assert(problem?.properties?.get("error_code") == "missing-foaling-date")
+        assert(problem?.properties?.get("errorCode") == "missing-foaling-date")
     }
 
     @Test
@@ -74,11 +74,11 @@ class FoalingOutcomeWireTest {
             ReportFoalingRequest(FoalingOutcomeDto.NOT_COVERED, null).toOutcome().getError()
 
         assert(problem != null)
-        assert(problem?.properties?.get("error_code") == "foaling-outcome-not-reportable")
+        assert(problem?.properties?.get("errorCode") == "foaling-outcome-not-reportable")
     }
 
     @Test
-    fun `双子の生産は twin_foaling_date を返す`() {
+    fun `双子の生産は twinFoalingDate を返す`() {
         val outcome =
             FoalingOutcome.LiveFoal(LocalDate.of(1991, 3, 20), TwinFoal(LocalDate.of(1991, 3, 21)))
 
@@ -115,6 +115,6 @@ class FoalingOutcomeWireTest {
         val problem = request.toOutcome().getError()!!
 
         assert(problem.status == 400)
-        assert(problem.properties?.get("error_code") == "unexpected-twin-foaling-date")
+        assert(problem.properties?.get("errorCode") == "unexpected-twin-foaling-date")
     }
 }

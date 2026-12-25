@@ -19,7 +19,7 @@ class MeProblemTest {
         val problem = ProvisionMeError.InvalidSubject.toProblemDetail()
 
         assert(problem.status == HttpStatus.INTERNAL_SERVER_ERROR.value())
-        assert(problem.properties?.get("error_code") == "invalid-subject")
+        assert(problem.properties?.get("errorCode") == "invalid-subject")
     }
 
     @Test
@@ -29,6 +29,6 @@ class MeProblemTest {
                 .toProblemDetail()
 
         assert(problem.status == HttpStatus.INTERNAL_SERVER_ERROR.value())
-        assert(problem.properties?.get("error_code") == "invalid-default-world-name")
+        assert(problem.properties?.get("errorCode") == "invalid-default-world-name")
     }
 }

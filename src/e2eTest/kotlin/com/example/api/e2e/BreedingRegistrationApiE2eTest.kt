@@ -55,11 +55,11 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("registration-not-found")
             .jsonPath("$.status")
             .isEqualTo(404)
-            .jsonPath("$.breeding_registration_id")
+            .jsonPath("$.breedingRegistrationId")
             .isEqualTo(missingId)
     }
 
@@ -81,7 +81,7 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
                 .uri("/api/worlds/{worldId}/breedingRegistrations", worldId)
                 .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(mapOf("blood_horse_id" to horseId, "registration_number" to "E2E-BR-0001"))
+                .body(mapOf("bloodHorseId" to horseId, "registrationNumber" to "E2E-BR-0001"))
                 .exchange()
                 .expectStatus()
                 .isCreated
@@ -101,9 +101,9 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
             .expectBody()
             .jsonPath("$.id")
             .isEqualTo(registrationId)
-            .jsonPath("$.registration_number")
+            .jsonPath("$.registrationNumber")
             .isEqualTo("E2E-BR-0001")
-            .jsonPath("$.registered_horse_id")
+            .jsonPath("$.registeredHorseId")
             .isEqualTo(horseId)
             // ロールは対象個体の性から定まる（雌 → 繁殖牝馬）。wire enum で公開される。
             .jsonPath("$.role")
@@ -128,7 +128,7 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
                 .uri("/api/worlds/{worldId}/breedingRegistrations", worldId)
                 .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(mapOf("blood_horse_id" to horseId, "registration_number" to "E2E-BR-0002"))
+                .body(mapOf("bloodHorseId" to horseId, "registrationNumber" to "E2E-BR-0002"))
                 .exchange()
                 .expectStatus()
                 .isCreated
@@ -137,7 +137,7 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
                 .responseBody
         val registrationId = JsonPath.read<String>(String(createdBody!!), "$.id")
         val retireUri = "/api/worlds/{worldId}/breedingRegistrations/{id}:retire"
-        val retireBody = mapOf("reason" to "USE_CHANGE", "occurred_on" to "2025-03-01")
+        val retireBody = mapOf("reason" to "USE_CHANGE", "occurredOn" to "2025-03-01")
 
         // 供用停止（繁殖登録にとって初めての update 経路。楽観ロック付きで実 DB を更新する）。
         restTestClient
@@ -164,7 +164,7 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
             .expectBody()
             .jsonPath("$.retirement.reason")
             .isEqualTo("USE_CHANGE")
-            .jsonPath("$.retirement.occurred_on")
+            .jsonPath("$.retirement.occurredOn")
             .isEqualTo("2025-03-01")
 
         // 供用停止は一度だけ。再停止は状態の競合として 409。
@@ -173,14 +173,14 @@ class BreedingRegistrationApiE2eTest(val restTestClient: RestTestClient) :
             .uri(retireUri, worldId, registrationId)
             .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
             .contentType(MediaType.APPLICATION_JSON)
-            .body(mapOf("reason" to "DEATH", "occurred_on" to "2025-04-01"))
+            .body(mapOf("reason" to "DEATH", "occurredOn" to "2025-04-01"))
             .exchange()
             .expectStatus()
             .isEqualTo(409)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("breeding-registration-already-retired")
-            .jsonPath("$.current_reason")
+            .jsonPath("$.currentReason")
             .isEqualTo("USE_CHANGE")
     }
 }
