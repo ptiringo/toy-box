@@ -24,7 +24,7 @@ fun SubmitCoveringReportUseCaseError.toProblemDetail(): ProblemDetail =
                     detail = "提出者として指定された種牡馬の繁殖登録が存在しません。",
                 )
                 .apply {
-                    setProperty("stallion_breeding_registration_id", stallionBreedingRegistrationId)
+                    setProperty("stallionBreedingRegistrationId", stallionBreedingRegistrationId)
                 }
         is SubmitCoveringReportUseCaseError.PreconditionViolated -> cause.toProblemDetail()
     }
@@ -42,7 +42,7 @@ fun CoveringReportNotFound.toProblemDetail(): ProblemDetail =
             title = "Covering report not found",
             detail = "指定された ID の種付成績報告は存在しません。",
         )
-        .apply { setProperty("covering_report_id", id) }
+        .apply { setProperty("coveringReportId", id) }
 
 private fun SubmitCoveringReportError.toProblemDetail(): ProblemDetail =
     when (this) {
@@ -61,7 +61,7 @@ private fun SubmitCoveringReportError.toProblemDetail(): ProblemDetail =
                     detail = "この種牡馬には指定された種付年の種付成績報告が既に提出されています。",
                 )
                 .apply {
-                    setProperty("covering_year", coveringYear.value)
-                    setProperty("existing_covering_report_id", existingCoveringReportId.value)
+                    setProperty("coveringYear", coveringYear.value)
+                    setProperty("existingCoveringReportId", existingCoveringReportId.value)
                 }
     }

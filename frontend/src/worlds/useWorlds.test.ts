@@ -59,7 +59,7 @@ describe("useWorlds", () => {
 
   it("作成が 409 なら error に文言が入り、一覧は引き直さない", async () => {
     listMock.mockResolvedValue([]);
-    createMock.mockRejectedValue(new ApiError(409, { error_code: "world-name-taken" }));
+    createMock.mockRejectedValue(new ApiError(409, { errorCode: "world-name-taken" }));
 
     const { result } = renderHook(() => useWorlds());
     await waitFor(() => {

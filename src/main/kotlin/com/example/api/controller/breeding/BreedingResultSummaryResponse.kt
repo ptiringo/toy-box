@@ -8,8 +8,8 @@ import java.util.UUID
 /**
  * 繁殖成績の年次集計リソースの表現（JAIRS 様式第2号の1行に対応）。
  *
- * 読み取りモデル [BreedingResultSummaryView] を素直に写すフラット DTO。JSON は snake_case で公開される （`spring.jackson` の
- * naming strategy）。ドメイン enum を契約に持たないため Wire enum は不要。
+ * 読み取りモデル [BreedingResultSummaryView] を素直に写すフラット DTO。JSON は camelCase で公開する。 ドメイン enum を契約に持たないため
+ * Wire enum は不要。
  *
  * @property conceptionRate 受胎率(%) 小数1桁、[productionRate] 生産率(%) 小数1桁
  */

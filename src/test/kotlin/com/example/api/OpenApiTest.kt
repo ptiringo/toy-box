@@ -42,6 +42,10 @@ class OpenApiTest(private val restTestClient: RestTestClient) : PostgresContaine
             .isEqualTo("3.1.0")
             .jsonPath("$.info.title")
             .isEqualTo("toy-box")
+            .jsonPath(
+                "$.components.schemas.BloodHorseSummaryResponse.properties.registrationNumber.type",
+            )
+            .isEqualTo("string")
     }
 
     @Test

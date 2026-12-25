@@ -72,7 +72,7 @@ class WorldScopeApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
             .expectStatus()
             .isNotFound
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("horse-not-found")
     }
 
@@ -91,7 +91,7 @@ class WorldScopeApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("world-not-found")
     }
 
@@ -107,7 +107,7 @@ class WorldScopeApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
             .expectStatus()
             .isNotFound
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("world-not-found")
     }
 
@@ -121,12 +121,12 @@ class WorldScopeApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
             .uri("/api/worlds/{worldId}/jockeys", othersWorld)
             .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
             .contentType(MediaType.APPLICATION_JSON)
-            .body(mapOf("first_name" to "武", "last_name" to "豊"))
+            .body(mapOf("firstName" to "武", "lastName" to "豊"))
             .exchange()
             .expectStatus()
             .isNotFound
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("world-not-found")
     }
 
@@ -165,14 +165,14 @@ class WorldScopeApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
                 .body(
                     mapOf(
                         "sex" to "MALE",
-                        "coat_color" to "BAY",
-                        "breed_type" to "THOROUGHBRED",
-                        "date_of_birth" to "2015-03-20",
+                        "coatColor" to "BAY",
+                        "breedType" to "THOROUGHBRED",
+                        "dateOfBirth" to "2015-03-20",
                         "breeder" to "Coolmore",
-                        "microchip_number" to "392140000020001",
-                        "origin_country" to "アイルランド",
-                        "landing_date" to "2020-09-01",
-                        "registration_number" to registrationNumber,
+                        "microchipNumber" to "392140000020001",
+                        "originCountry" to "アイルランド",
+                        "landingDate" to "2020-09-01",
+                        "registrationNumber" to registrationNumber,
                     ),
                 )
                 .exchange()

@@ -53,7 +53,7 @@ class JockeyApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSu
                 .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
                 .header("Idempotency-Key", idempotencyKey)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(mapOf("first_name" to "Yutaka", "last_name" to "Take"))
+                .body(mapOf("firstName" to "Yutaka", "lastName" to "Take"))
                 .exchange()
                 .expectStatus()
                 .isCreated
@@ -95,7 +95,7 @@ class JockeyApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSu
             .isEqualTo(404)
             .jsonPath("$.detail")
             .isEqualTo("指定された ID のジョッキーは存在しません。")
-            .jsonPath("$.jockey_id")
+            .jsonPath("$.jockeyId")
             .isEqualTo(missingId)
     }
 
@@ -108,14 +108,14 @@ class JockeyApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSu
                 .uri("/api/worlds/{worldId}/jockeys", worldId)
                 .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(mapOf("first_name" to "Yutaka", "last_name" to "Take"))
+                .body(mapOf("firstName" to "Yutaka", "lastName" to "Take"))
                 .exchange()
                 .expectStatus()
                 .isCreated
                 .expectBody()
-                .jsonPath("$.first_name")
+                .jsonPath("$.firstName")
                 .isEqualTo("Yutaka")
-                .jsonPath("$.last_name")
+                .jsonPath("$.lastName")
                 .isEqualTo("Take")
                 .jsonPath("$.id")
                 .isNotEmpty
@@ -134,9 +134,9 @@ class JockeyApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSu
             .expectBody()
             .jsonPath("$.id")
             .isEqualTo(jockeyId)
-            .jsonPath("$.first_name")
+            .jsonPath("$.firstName")
             .isEqualTo("Yutaka")
-            .jsonPath("$.last_name")
+            .jsonPath("$.lastName")
             .isEqualTo("Take")
     }
 }

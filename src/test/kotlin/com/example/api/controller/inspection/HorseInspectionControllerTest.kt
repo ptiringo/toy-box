@@ -120,7 +120,7 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .assertThat()
                 .hasStatus(HttpStatus.CREATED)
                 .bodyJson()
-                .extractingPath("$.parentage.dna_parentage_result")
+                .extractingPath("$.parentage.dnaParentageResult")
                 .isEqualTo("CONSISTENT")
         }
 
@@ -142,7 +142,7 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .content(
                     """
                     {
-                        "microchip_number": "392140000000002",
+                        "microchipNumber": "392140000000002",
                         "parentage": { "type": "NOT_APPLICABLE" }
                     }
                     """
@@ -168,12 +168,12 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .content(
                     """
                     {
-                        "microchip_number": "392140000000001",
+                        "microchipNumber": "392140000000001",
                         "parentage": { "type": "BY_BLOOD_TYPE" },
                         "features": {
-                            "hair_whorl": null,
-                            "white_markings": null,
-                            "nose_print": null
+                            "hairWhorl": null,
+                            "whiteMarkings": null,
+                            "nosePrint": null
                         }
                     }
                     """
@@ -200,7 +200,7 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-microchip-number")
         }
 
@@ -213,7 +213,7 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .content(
                     """
                     {
-                        "microchip_number": "392140000000001",
+                        "microchipNumber": "392140000000001",
                         "parentage": { "type": "BY_RUMOR" }
                     }
                     """
@@ -244,12 +244,12 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .assertThat()
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
-                .extractingPath("$.microchip_number")
+                .extractingPath("$.microchipNumber")
                 .isEqualTo("392140000000001")
         }
 
         @Test
-        fun `存在しない ID で 404 と inspection_id 付きの problem+json が返ること`() {
+        fun `存在しない ID で 404 と inspectionId 付きの problem+json が返ること`() {
             val id = UUID.fromString("44444444-4444-4444-4444-444444444444")
             every { getHorseInspection(any<Actor>(), GetHorseInspectionQuery(id)) } returns
                 Err(HorseInspectionNotFound(id))
@@ -264,9 +264,9 @@ class HorseInspectionControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMa
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("horse-inspection-not-found")
-            assertThat(result).bodyJson().extractingPath("$.inspection_id").isEqualTo(id.toString())
+            assertThat(result).bodyJson().extractingPath("$.inspectionId").isEqualTo(id.toString())
         }
     }
 }

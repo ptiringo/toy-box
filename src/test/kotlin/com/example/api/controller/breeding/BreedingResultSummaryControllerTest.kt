@@ -74,13 +74,13 @@ class BreedingResultSummaryControllerTest(val mockMvc: MockMvc) {
                 .hasStatus(HttpStatus.OK)
                 .bodyJson()
 
-        body.extractingPath("$[0].breeding_year").isEqualTo(2024)
+        body.extractingPath("$[0].breedingYear").isEqualTo(2024)
         // 受胎率が JSON 数値 66.7 として公開されること
-        body.extractingPath("$[0].conception_rate").isEqualTo(66.7)
+        body.extractingPath("$[0].conceptionRate").isEqualTo(66.7)
     }
 
     @Test
-    fun `集計の件数フィールドが snake_case で公開されること`() {
+    fun `集計の件数フィールドが camelCase で公開されること`() {
         every {
             listBreedingResultSummaries(any<Actor>(), any<ListBreedingResultSummariesQuery>())
         } returns listOf(BreedingResultSummaryView.of(stallionId, 2024, 6, 4, 1))
@@ -91,7 +91,7 @@ class BreedingResultSummaryControllerTest(val mockMvc: MockMvc) {
             .assertThat()
             .hasStatusOk()
             .bodyJson()
-            .extractingPath("$[0].mares_covered")
+            .extractingPath("$[0].maresCovered")
             .isEqualTo(6)
     }
 

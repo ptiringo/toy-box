@@ -26,14 +26,14 @@ import java.util.UUID
 @Suppress("LongParameterList") // 登録申請フォーム相当の境界入力であり、項目の分割はかえって意味を損なう
 @Schema(description = "国内種付の産駒の血統登録リクエスト")
 data class RegisterFoalRequest(
-    @field:Schema(name = "breeding_result_id") val breedingResultId: UUID,
+    val breedingResultId: UUID,
     val sex: SexDto,
-    @field:Schema(name = "coat_color") val coatColor: CoatColorDto,
-    @field:Schema(name = "breed_type") val breedType: BreedTypeDto,
+    val coatColor: CoatColorDto,
+    val breedType: BreedTypeDto,
     val breeder: String,
-    @field:Schema(name = "microchip_number") val microchipNumber: String,
-    @field:Schema(name = "dna_parentage") val dnaParentage: DnaParentageResultDto,
-    @field:Schema(name = "registration_number") val registrationNumber: String,
+    val microchipNumber: String,
+    val dnaParentage: DnaParentageResultDto,
+    val registrationNumber: String,
 )
 
 /** リクエストボディを国内種付の産駒の血統登録ユースケースの入力コマンドへ変換する。境界 DTO ↔ コマンドのフィールド対応はここに集約する。 */

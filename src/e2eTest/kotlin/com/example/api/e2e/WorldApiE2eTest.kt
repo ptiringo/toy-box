@@ -93,7 +93,7 @@ class WorldApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSup
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("account-not-provisioned")
     }
 
@@ -150,7 +150,7 @@ class WorldApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSup
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("world-not-found")
 
         // アリスから見れば名前も変わっていない（無傷のまま残っている）。
@@ -184,7 +184,7 @@ class WorldApiE2eTest(val restTestClient: RestTestClient) : PostgresContainerSup
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("world-not-found")
 
         // アリスから見れば無傷のまま残っている。

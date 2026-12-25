@@ -30,7 +30,7 @@ fun RegisterBreedingRegistrationUseCaseError.toProblemDetail(): ProblemDetail =
                 status = HttpStatus.BAD_REQUEST,
                 code = "invalid-breeding-registration-number",
                 title = "Invalid breeding registration number",
-                detail = "registration_number は空であってはいけません。",
+                detail = "registrationNumber は空であってはいけません。",
             )
         is RegisterBreedingRegistrationUseCaseError.RegistrationNumberAlreadyTaken ->
             problem(
@@ -39,7 +39,7 @@ fun RegisterBreedingRegistrationUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding registration number already taken",
                     detail = "申請された繁殖登録番号は既に他の繁殖登録に採番されています。",
                 )
-                .apply { setProperty("registration_number", registrationNumber) }
+                .apply { setProperty("registrationNumber", registrationNumber) }
         is RegisterBreedingRegistrationUseCaseError.HorseNotFound ->
             problem(
                     status = HttpStatus.UNPROCESSABLE_CONTENT,
@@ -47,7 +47,7 @@ fun RegisterBreedingRegistrationUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Blood horse not found",
                     detail = "繁殖登録の対象として指定された軽種馬が存在しません。",
                 )
-                .apply { setProperty("blood_horse_id", bloodHorseId) }
+                .apply { setProperty("bloodHorseId", bloodHorseId) }
     }
 
 /**
@@ -66,7 +66,7 @@ fun BreedingRegistrationNotFound.toProblemDetail(): ProblemDetail =
             title = "Breeding registration not found",
             detail = "指定された ID の繁殖登録は存在しません。",
         )
-        .apply { setProperty("breeding_registration_id", id) }
+        .apply { setProperty("breedingRegistrationId", id) }
 
 /**
  * [RetireBreedingRegistrationUseCaseError] を RFC 9457 の [ProblemDetail] に変換する。
@@ -85,7 +85,7 @@ fun RetireBreedingRegistrationUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Breeding registration not found",
                     detail = "供用停止の対象として指定された繁殖登録が存在しません。",
                 )
-                .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+                .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
         is RetireBreedingRegistrationUseCaseError.AlreadyRetired ->
             problem(
                     status = HttpStatus.CONFLICT,
@@ -94,8 +94,8 @@ fun RetireBreedingRegistrationUseCaseError.toProblemDetail(): ProblemDetail =
                     detail = "対象の繁殖登録は既に供用停止済みのため、重ねて供用停止はできません。",
                 )
                 .apply {
-                    setProperty("current_reason", current.reason.toApi())
-                    setProperty("current_occurred_on", current.occurredOn)
+                    setProperty("currentReason", current.reason.toApi())
+                    setProperty("currentOccurredOn", current.occurredOn)
                 }
         is RetireBreedingRegistrationUseCaseError.ConcurrentModification ->
             problem(
@@ -104,5 +104,5 @@ fun RetireBreedingRegistrationUseCaseError.toProblemDetail(): ProblemDetail =
                     title = "Concurrent modification",
                     detail = "対象の繁殖登録が他の更新と競合しました。最新の状態を取得してやり直してください。",
                 )
-                .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+                .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
     }

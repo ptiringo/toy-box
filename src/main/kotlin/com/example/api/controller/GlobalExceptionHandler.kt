@@ -72,7 +72,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
                 title = "World not found",
                 detail = "指定された世界は存在しません。",
             )
-            .apply { setProperty("world_id", ex.worldId) }
+            .apply { setProperty("worldId", ex.worldId) }
 
     /**
      * 基底クラスが組み立てた標準例外の応答に、本プロジェクトの RFC 9457 規約（`type` / `errorCode`）を付与する。
@@ -103,7 +103,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         if (problem.type == BLANK_TYPE) {
             problem.type = URI.create("urn:problem-type:$code")
         }
-        problem.setProperty("error_code", code)
+        problem.setProperty("errorCode", code)
     }
 
     companion object {

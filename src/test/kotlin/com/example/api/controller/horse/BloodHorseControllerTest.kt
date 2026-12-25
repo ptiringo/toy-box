@@ -137,7 +137,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
     @Nested
     inner class ListCase {
         @Test
-        fun `軽種馬一覧が200で snake_case のサマリ配列として返ること`() {
+        fun `軽種馬一覧が200で camelCase のサマリ配列として返ること`() {
             val id = UUID.fromString("22222222-2222-2222-2222-222222222222")
             every { listBloodHorses(any<Actor>()) } returns
                 listOf(
@@ -162,11 +162,11 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     .bodyJson()
 
             body.extractingPath("$[0].id").isEqualTo(id.toString())
-            body.extractingPath("$[0].registration_number").isEqualTo("REG-001")
+            body.extractingPath("$[0].registrationNumber").isEqualTo("REG-001")
             body.extractingPath("$[0].sex").isEqualTo("FEMALE")
-            body.extractingPath("$[0].coat_color").isEqualTo("BAY")
-            body.extractingPath("$[0].breed_type").isEqualTo("THOROUGHBRED")
-            body.extractingPath("$[0].date_of_birth").isEqualTo("2020-04-10")
+            body.extractingPath("$[0].coatColor").isEqualTo("BAY")
+            body.extractingPath("$[0].breedType").isEqualTo("THOROUGHBRED")
+            body.extractingPath("$[0].dateOfBirth").isEqualTo("2020-04-10")
             // 未命名は name = null で公開されること
             body.extractingPath("$[0].name").isNull()
         }
@@ -230,12 +230,12 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-microchip-number")
         }
 
         @Test
-        fun `RegistrationNumberAlreadyTaken で 409 と registration_number 付きの problem+json が返ること`() {
+        fun `RegistrationNumberAlreadyTaken で 409 と registrationNumber 付きの problem+json が返ること`() {
             every {
                 registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
             } returns
@@ -250,7 +250,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.registration_number")
+                .extractingPath("$.registrationNumber")
                 .isEqualTo("2023104567")
         }
 
@@ -270,7 +270,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.sire_id")
+                .extractingPath("$.sireId")
                 .isEqualTo(sireId.toString())
         }
 
@@ -294,7 +294,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("sire-not-male")
         }
 
@@ -314,7 +314,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.dam_id")
+                .extractingPath("$.damId")
                 .isEqualTo(damId.toString())
         }
 
@@ -338,7 +338,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("dam-not-female")
         }
 
@@ -362,7 +362,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("parentage-not-confirmed")
         }
 
@@ -386,7 +386,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("breed-mismatch")
         }
 
@@ -410,7 +410,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("gray-foal-from-non-gray-parents")
         }
 
@@ -434,7 +434,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("non-chestnut-foal-from-chestnut-parents")
         }
     }
@@ -481,7 +481,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-horse-name")
         }
 
@@ -500,7 +500,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.blood_horse_id")
+                .extractingPath("$.bloodHorseId")
                 .isEqualTo(id.toString())
         }
 
@@ -518,7 +518,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("horse-already-named")
         }
 
@@ -536,7 +536,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("horse-name-already-taken")
         }
 
@@ -555,12 +555,12 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("concurrent-modification")
         }
 
         @Test
-        fun `InspectionNotFound で 422 と inspection_id 付きの problem+json が返ること`() {
+        fun `InspectionNotFound で 422 と inspectionId 付きの problem+json が返ること`() {
             val inspectionId = UUID.fromString("55555555-5555-5555-5555-555555555555")
             every { nameHorse(any<Actor>(), any<Command<NameHorseCommand>>()) } returns
                 Err(NameHorseUseCaseError.InspectionNotFound(inspectionId))
@@ -577,11 +577,11 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("inspection-not-found")
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.inspection_id")
+                .extractingPath("$.inspectionId")
                 .isEqualTo(inspectionId.toString())
         }
     }
@@ -646,7 +646,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("registration-number-already-taken")
         }
 
@@ -665,7 +665,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("blank-origin-country")
         }
     }
@@ -710,7 +710,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     .hasStatus(status)
                     .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                     .bodyJson()
-            body.extractingPath("$.error_code").isEqualTo(code)
+            body.extractingPath("$.errorCode").isEqualTo(code)
             body.extractingPath("$.type").isEqualTo("urn:problem-type:$code")
             body
         }
@@ -777,7 +777,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     HttpStatus.CONFLICT,
                     "registration-number-already-taken",
                 )
-                .extractingPath("$.registration_number")
+                .extractingPath("$.registrationNumber")
                 .isEqualTo("2000104567")
         }
 
@@ -788,7 +788,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "referenced-breeding-result-not-found",
                 )
-                .extractingPath("$.breeding_result_id")
+                .extractingPath("$.breedingResultId")
                 .isEqualTo(breedingResultId.toString())
         }
 
@@ -800,7 +800,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "breeding-registration-not-found",
                 )
-                .extractingPath("$.breeding_registration_id")
+                .extractingPath("$.breedingRegistrationId")
                 .isEqualTo(id.toString())
         }
 
@@ -812,7 +812,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "sire-not-found",
                 )
-                .extractingPath("$.sire_id")
+                .extractingPath("$.sireId")
                 .isEqualTo(id.toString())
         }
 
@@ -824,7 +824,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "dam-not-found",
                 )
-                .extractingPath("$.dam_id")
+                .extractingPath("$.damId")
                 .isEqualTo(id.toString())
         }
 
@@ -913,7 +913,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(status)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo(errorCode)
         }
 
@@ -1125,7 +1125,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.CONFLICT)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("registration-number-already-taken")
         }
 
@@ -1147,7 +1147,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("blank-breeder")
         }
 
@@ -1169,7 +1169,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-registration-number")
         }
 
@@ -1191,7 +1191,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.BAD_REQUEST)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("invalid-microchip-number")
         }
     }
@@ -1226,17 +1226,17 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
             assertThat(result).bodyJson().extractingPath("$.id").isEqualTo(id.toString())
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.registration_number")
+                .extractingPath("$.registrationNumber")
                 .isEqualTo("2023100001")
             // マイクロチップと出自を含む完全表現（サマリではない）が返ること。
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.microchip_number")
+                .extractingPath("$.microchipNumber")
                 .isEqualTo("392140000000001")
             assertThat(result).bodyJson().extractingPath("$.origin.type").isEqualTo("DOMESTIC")
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.origin.sire_id")
+                .extractingPath("$.origin.sireId")
                 .isEqualTo(sireId.toString())
         }
 
@@ -1270,20 +1270,20 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
             assertThat(result).bodyJson().extractingPath("$.origin.type").isEqualTo("BROUGHT_IN")
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.origin.dam_id")
+                .extractingPath("$.origin.damId")
                 .isEqualTo(damId.toString())
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.origin.foreign_sire.name")
+                .extractingPath("$.origin.foreignSire.name")
                 .isEqualTo("Danehill")
             assertThat(result)
                 .bodyJson()
-                .extractingPath("$.origin.foreign_sire.stud_book_country")
+                .extractingPath("$.origin.foreignSire.studBookCountry")
                 .isEqualTo("アメリカ")
         }
 
         @Test
-        fun `存在しない ID で 404 と blood_horse_id 付きの problem+json が返ること`() {
+        fun `存在しない ID で 404 と bloodHorseId 付きの problem+json が返ること`() {
             val id = UUID.fromString("44444444-4444-4444-4444-444444444444")
             every { getBloodHorse(any<Actor>(), GetBloodHorseQuery(id)) } returns
                 Err(BloodHorseNotFound(id))
@@ -1295,12 +1295,9 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .hasStatus(HttpStatus.NOT_FOUND)
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .bodyJson()
-                .extractingPath("$.error_code")
+                .extractingPath("$.errorCode")
                 .isEqualTo("horse-not-found")
-            assertThat(result)
-                .bodyJson()
-                .extractingPath("$.blood_horse_id")
-                .isEqualTo(id.toString())
+            assertThat(result).bodyJson().extractingPath("$.bloodHorseId").isEqualTo(id.toString())
         }
     }
 }

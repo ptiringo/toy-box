@@ -7,11 +7,19 @@ import tools.jackson.databind.json.JsonMapper
 /**
  * [RequestFingerprint] のユニットテスト。
  *
- * 単一の協力者（[tools.jackson.databind.ObjectMapper]）を直接構築して渡すだけなので、Spring コンテキストは要らない （プロジェクトは distinct
+ * 単一の協力者（[JsonMapper]）を直接構築して渡すだけなので、Spring コンテキストは要らない （プロジェクトは distinct
  * なコンテキスト構成を増やさない方針。testing.md）。
  */
 class RequestFingerprintTest {
     private val fingerprint = RequestFingerprint(JsonMapper())
+
+    @Test
+    fun `JSON の命名変更前に保存したジョッキー登録の指紋と一致すること`() {
+        val request = RegisterJockeyRequest(firstName = "武", lastName = "豊")
+        val previous = mapOf("first_name" to "武", "last_name" to "豊")
+
+        assert(fingerprint.of(request) == fingerprint.of(previous))
+    }
 
     @Test
     fun `同じ内容なら別インスタンスでも同じ指紋になること（決定性）`() {

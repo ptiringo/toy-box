@@ -11,7 +11,7 @@ internal fun invalidRegistrationNumber(): ProblemDetail =
         status = HttpStatus.BAD_REQUEST,
         code = "invalid-registration-number",
         title = "Invalid registration number",
-        detail = "registration_number は空であってはいけません。",
+        detail = "registrationNumber は空であってはいけません。",
     )
 
 internal fun invalidMicrochipNumber(): ProblemDetail =
@@ -19,7 +19,7 @@ internal fun invalidMicrochipNumber(): ProblemDetail =
         status = HttpStatus.BAD_REQUEST,
         code = "invalid-microchip-number",
         title = "Invalid microchip number",
-        detail = "microchip_number は 15 桁の数字でなければなりません。",
+        detail = "microchipNumber は 15 桁の数字でなければなりません。",
     )
 
 internal fun blankBreeder(): ProblemDetail =
@@ -37,7 +37,7 @@ internal fun referencedBreedingResultNotFound(breedingResultId: UUID): ProblemDe
             title = "Referenced breeding result not found",
             detail = "産駒が生じた繁殖成績として指定された繁殖成績が存在しません。",
         )
-        .apply { setProperty("breeding_result_id", breedingResultId) }
+        .apply { setProperty("breedingResultId", breedingResultId) }
 
 internal fun breedingRegistrationNotFound(breedingRegistrationId: UUID): ProblemDetail =
     problem(
@@ -46,7 +46,7 @@ internal fun breedingRegistrationNotFound(breedingRegistrationId: UUID): Problem
             title = "Breeding registration not found",
             detail = "繁殖成績が紐づく繁殖登録が存在しません。",
         )
-        .apply { setProperty("breeding_registration_id", breedingRegistrationId) }
+        .apply { setProperty("breedingRegistrationId", breedingRegistrationId) }
 
 internal fun broodmareNotFound(damId: UUID): ProblemDetail =
     problem(
@@ -55,7 +55,7 @@ internal fun broodmareNotFound(damId: UUID): ProblemDetail =
             title = "Dam not found",
             detail = "繁殖登録の繁殖牝馬として参照される軽種馬が存在しません。",
         )
-        .apply { setProperty("dam_id", damId) }
+        .apply { setProperty("damId", damId) }
 
 internal fun notLiveFoal(): ProblemDetail =
     problem(

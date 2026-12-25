@@ -29,14 +29,14 @@ fun RestTestClient.registerImportedHorse(
             .body(
                 mapOf(
                     "sex" to sex,
-                    "coat_color" to "BAY",
-                    "breed_type" to "THOROUGHBRED",
-                    "date_of_birth" to "2015-03-20",
+                    "coatColor" to "BAY",
+                    "breedType" to "THOROUGHBRED",
+                    "dateOfBirth" to "2015-03-20",
                     "breeder" to "Coolmore",
-                    "microchip_number" to microchipNumber,
-                    "origin_country" to "アイルランド",
-                    "landing_date" to "2020-09-01",
-                    "registration_number" to registrationNumber,
+                    "microchipNumber" to microchipNumber,
+                    "originCountry" to "アイルランド",
+                    "landingDate" to "2020-09-01",
+                    "registrationNumber" to registrationNumber,
                 ),
             )
             .exchange()
@@ -68,8 +68,8 @@ fun RestTestClient.registerBreedingRegistration(
             .contentType(MediaType.APPLICATION_JSON)
             .body(
                 mapOf(
-                    "blood_horse_id" to horseId,
-                    "registration_number" to breedingRegistrationNumber,
+                    "bloodHorseId" to horseId,
+                    "registrationNumber" to breedingRegistrationNumber,
                 ),
             )
             .exchange()

@@ -89,8 +89,8 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
     private val validBody =
         """
         {
-            "blood_horse_id": "11111111-1111-1111-1111-111111111111",
-            "registration_number": "B-2024-0001"
+            "bloodHorseId": "11111111-1111-1111-1111-111111111111",
+            "registrationNumber": "B-2024-0001"
         }
         """
             .trimIndent()
@@ -135,7 +135,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.BAD_REQUEST)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("invalid-breeding-registration-number")
     }
 
@@ -163,7 +163,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.CONFLICT)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.registration_number")
+            .extractingPath("$.registrationNumber")
             .isEqualTo("B-2024-0001")
     }
 
@@ -206,7 +206,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.NOT_FOUND)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("registration-not-found")
     }
 
@@ -229,7 +229,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.blood_horse_id")
+            .extractingPath("$.bloodHorseId")
             .isEqualTo(id.toString())
     }
 
@@ -242,7 +242,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
         """
         {
             "reason": "USE_CHANGE",
-            "occurred_on": "2025-03-01"
+            "occurredOn": "2025-03-01"
         }
         """
             .trimIndent()
@@ -304,7 +304,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.NOT_FOUND)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("registration-not-found")
     }
 
@@ -322,9 +322,9 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
         response.hasStatus(HttpStatus.CONFLICT).hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
         response
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("breeding-registration-already-retired")
-        response.bodyJson().extractingPath("$.current_reason").isEqualTo("DEATH")
+        response.bodyJson().extractingPath("$.currentReason").isEqualTo("DEATH")
     }
 
     @Test
@@ -336,7 +336,7 @@ class BreedingRegistrationControllerTest(val mockMvc: MockMvc) {
         postRetire()
             .hasStatus(HttpStatus.CONFLICT)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("concurrent-modification")
     }
 }

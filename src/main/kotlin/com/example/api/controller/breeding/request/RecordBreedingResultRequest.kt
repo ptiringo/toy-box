@@ -45,7 +45,7 @@ data class RecordBreedingResultRequest(
  * 種付の入力（[RecordBreedingResultRequest.covering]）。
  *
  * 国内種付（[DomesticCoveringRequest]）と海外種付（[OverseasCoveringRequest]）の相互排他を、判別子 `type`（`DOMESTIC` /
- * `OVERSEAS`）を持つ discriminated union として受ける（ADR-0020 の入れ子 `oneOf`。応答の `covering_type`
+ * `OVERSEAS`）を持つ discriminated union として受ける（ADR-0020 の入れ子 `oneOf`。応答の `coveringType`
  * と同じ値）。判別子は必須で、欠けると Jackson が型を解決できず 400
  * になる。両者は証明の体系が別物（国内は種畜証明書と種付証明書、海外は種付国の血統登録機関の証明）で共通する属性が種付日しか無いため、平置きの nullable で表さない（ADR-0087）。
  */
@@ -181,7 +181,7 @@ fun RecordBreedingResultRequest.toUncoveredCommand():
                 status = HttpStatus.BAD_REQUEST,
                 code = "missing-breeding-year",
                 title = "Missing breeding year",
-                detail = "種付せず（covering 無し）のときは breeding_year が必須です。",
+                detail = "種付せず（covering 無し）のときは breedingYear が必須です。",
             ),
         )
     } else {

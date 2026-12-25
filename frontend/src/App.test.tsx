@@ -19,7 +19,7 @@ vi.mock("./auth/AuthContext", () => ({
   useAuth: () => auth,
 }));
 
-vi.mock("./api/me", () => ({ provisionMe: vi.fn().mockResolvedValue({ account_id: "a1" }) }));
+vi.mock("./api/me", () => ({ provisionMe: vi.fn().mockResolvedValue({ accountId: "a1" }) }));
 
 // 戻り値を UseWorlds で型付けし、フックの契約が増えたらここが型で落ちるようにする（#747）。
 vi.mock("./worlds/useWorlds", () => ({

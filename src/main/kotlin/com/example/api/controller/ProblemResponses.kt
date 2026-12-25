@@ -28,7 +28,7 @@ fun <T> Result<T, ProblemDetail>.orThrowProblem(): T = getOrElse { problem ->
 }
 
 /**
- * RFC 9457 規約（`type` / `errorCode`）が適用済みであることを **型で** 表明する [ProblemDetail]。
+ * 標準の `type` と独自の拡張 `errorCode` に本 API の規約を適用済みであることを **型で** 表明する [ProblemDetail]。
  *
  * [problem] ビルダだけがこの型を生成し、funnel（[GlobalExceptionHandler.handleExceptionInternal]）は
  * 「この型かどうか」で規約付与済みかを判定する。 `errorCode` プロパティ名の有無に依存しないため、
@@ -62,5 +62,5 @@ internal fun problem(
         type = URI.create("urn:problem-type:$code")
         this.title = title
         this.detail = detail
-        setProperty("error_code", code)
+        setProperty("errorCode", code)
     }

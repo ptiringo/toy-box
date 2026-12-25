@@ -13,12 +13,3 @@ component-description:
 # reference。ADR-0020）は経路文字列のハードコードではなく、`lintOpenApiDocs` タスクの
 # `vacuum lint --ignore-polymorph-circle-ref` フラグでカテゴリごと無視する。
 # sealed バリアントの追加・変更で経路がずれても壊れない構造的な抑制のため、ここには置かない。
-# JSON ボディのキーは ADR-0012 に従い snake_case にする。実際の申請と OpenAPI を一致させるため、
-# 国内種付の産駒登録で明示した項目に限り、推奨ルールの camelCase 要求から除く。
-camel-case-properties:
-  - $.components.schemas['RegisterFoalRequest'].properties['breeding_result_id']
-  - $.components.schemas['RegisterFoalRequest'].properties['coat_color']
-  - $.components.schemas['RegisterFoalRequest'].properties['breed_type']
-  - $.components.schemas['RegisterFoalRequest'].properties['microchip_number']
-  - $.components.schemas['RegisterFoalRequest'].properties['dna_parentage']
-  - $.components.schemas['RegisterFoalRequest'].properties['registration_number']

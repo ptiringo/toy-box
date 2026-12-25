@@ -55,11 +55,11 @@ class HorseInspectionApiE2eTest(val restTestClient: RestTestClient) : PostgresCo
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("horse-inspection-not-found")
             .jsonPath("$.status")
             .isEqualTo(404)
-            .jsonPath("$.inspection_id")
+            .jsonPath("$.inspectionId")
             .isEqualTo(missingId)
     }
 
@@ -74,17 +74,17 @@ class HorseInspectionApiE2eTest(val restTestClient: RestTestClient) : PostgresCo
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
                     mapOf(
-                        "microchip_number" to "392140000000123",
+                        "microchipNumber" to "392140000000123",
                         "parentage" to
-                            mapOf("type" to "BY_DNA", "dna_parentage_result" to "CONSISTENT"),
-                        "features" to mapOf("hair_whorl" to "頭部正中", "white_markings" to "流星"),
+                            mapOf("type" to "BY_DNA", "dnaParentageResult" to "CONSISTENT"),
+                        "features" to mapOf("hairWhorl" to "頭部正中", "whiteMarkings" to "流星"),
                     ),
                 )
                 .exchange()
                 .expectStatus()
                 .isCreated
                 .expectBody()
-                .jsonPath("$.microchip_number")
+                .jsonPath("$.microchipNumber")
                 .isEqualTo("392140000000123")
                 .jsonPath("$.id")
                 .isNotEmpty
@@ -103,15 +103,15 @@ class HorseInspectionApiE2eTest(val restTestClient: RestTestClient) : PostgresCo
             .expectBody()
             .jsonPath("$.id")
             .isEqualTo(inspectionId)
-            .jsonPath("$.microchip_number")
+            .jsonPath("$.microchipNumber")
             .isEqualTo("392140000000123")
             .jsonPath("$.parentage.type")
             .isEqualTo("BY_DNA")
-            .jsonPath("$.parentage.dna_parentage_result")
+            .jsonPath("$.parentage.dnaParentageResult")
             .isEqualTo("CONSISTENT")
-            .jsonPath("$.features.hair_whorl")
+            .jsonPath("$.features.hairWhorl")
             .isEqualTo("頭部正中")
-            .jsonPath("$.features.white_markings")
+            .jsonPath("$.features.whiteMarkings")
             .isEqualTo("流星")
     }
 }

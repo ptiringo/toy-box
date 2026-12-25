@@ -1,18 +1,18 @@
-// RFC 9457 problem+json のうち本フロントが解釈する項目。拡張キー error_code / world_id は snake_case（バック規約）。
+// RFC 9457 problem+json のうち本フロントが解釈する項目。拡張キー errorCode / worldId は camelCase（バック規約）。
 export type ProblemDetail = {
   type?: string;
   title?: string;
   status?: number;
   detail?: string;
-  error_code?: string;
-  world_id?: string;
+  errorCode?: string;
+  worldId?: string;
 };
 
 export function isProblemContentType(contentType: string | null): boolean {
   return contentType?.includes("application/problem+json") ?? false;
 }
 
-// error_code → 画面表示用の文言。出所は controller 配下の各 toProblemDetail()
+// errorCode → 画面表示用の文言。出所は controller 配下の各 toProblemDetail()
 // （WorldProblem.kt / MeProblem.kt / GlobalExceptionHandler.kt）。
 const errorMessages: Record<string, string> = {
   "account-not-provisioned": "セットアップが完了していません。再試行してください。",
@@ -26,10 +26,10 @@ const errorMessages: Record<string, string> = {
 /**
  * problem+json を画面表示用の文言へ写す。
  *
- * 未知の error_code は detail → title → 既定文言の順にフォールバックする（バックが新しいコードを
+ * 未知の errorCode は detail → title → 既定文言の順にフォールバックする（バックが新しいコードを
  * 足しても表示を壊さない）。
  */
 export function problemMessage(problem: ProblemDetail | undefined, fallback: string): string {
-  const known = problem?.error_code === undefined ? undefined : errorMessages[problem.error_code];
+  const known = problem?.errorCode === undefined ? undefined : errorMessages[problem.errorCode];
   return known ?? problem?.detail ?? problem?.title ?? fallback;
 }

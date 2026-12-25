@@ -54,11 +54,11 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .expectHeader()
             .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("breeding-result-not-found")
             .jsonPath("$.status")
             .isEqualTo(404)
-            .jsonPath("$.breeding_result_id")
+            .jsonPath("$.breedingResultId")
             .isEqualTo(missingId)
     }
 
@@ -82,29 +82,29 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .expectBody()
             .jsonPath("$.id")
             .isEqualTo(breedingResultId)
-            .jsonPath("$.breeding_registration_id")
+            .jsonPath("$.breedingRegistrationId")
             .isEqualTo(broodmareRegistrationId)
             // 繁殖年は種付日から導出される。
-            .jsonPath("$.breeding_year")
+            .jsonPath("$.breedingYear")
             .isEqualTo(2024)
             // フラット化した種付列が往復すること。
-            .jsonPath("$.covering_date")
+            .jsonPath("$.coveringDate")
             .isEqualTo("2024-04-01")
-            .jsonPath("$.covering_place")
+            .jsonPath("$.coveringPlace")
             .isEqualTo("北海道")
-            .jsonPath("$.certificate_number")
+            .jsonPath("$.certificateNumber")
             .isEqualTo("E2E-C-2024-0001")
             // 分娩結果は判別子＋分娩日にフラット化して保存され、読み取りで sealed に復元される。
             .jsonPath("$.outcome.kind")
             .isEqualTo("LIVE_FOAL")
-            .jsonPath("$.outcome.foaling_date")
+            .jsonPath("$.outcome.foalingDate")
             .isEqualTo("2025-03-20")
             // 提出日はサーバー時刻（JST の暦日）。列として保存される。
-            .jsonPath("$.report_submitted_on")
+            .jsonPath("$.reportSubmittedOn")
             .isNotEmpty
             // 期限超過は列を持たない導出値。繁殖年 2024 の期限は 2025-05-31 で既に過ぎているため、
             // いつ実行しても超過側に落ちる（実行日に依存しない）。
-            .jsonPath("$.report_submitted_late")
+            .jsonPath("$.reportSubmittedLate")
             .isEqualTo(true)
     }
 
@@ -125,14 +125,14 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
                     mapOf(
-                        "breeding_result_id" to breedingResultId,
+                        "breedingResultId" to breedingResultId,
                         "sex" to "FEMALE",
-                        "coat_color" to "BAY",
-                        "breed_type" to "THOROUGHBRED",
+                        "coatColor" to "BAY",
+                        "breedType" to "THOROUGHBRED",
                         "breeder" to "テスト牧場",
-                        "microchip_number" to microchipNumber,
-                        "dna_parentage" to "CONSISTENT",
-                        "registration_number" to registrationNumber,
+                        "microchipNumber" to microchipNumber,
+                        "dnaParentage" to "CONSISTENT",
+                        "registrationNumber" to registrationNumber,
                     ),
                 )
                 .exchange()
@@ -143,11 +143,11 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .expectBody()
             .jsonPath("$.origin.type")
             .isEqualTo("DOMESTIC")
-            .jsonPath("$.origin.sire_id")
+            .jsonPath("$.origin.sireId")
             .isNotEmpty
-            .jsonPath("$.origin.dam_id")
+            .jsonPath("$.origin.damId")
             .isNotEmpty
-            .jsonPath("$.date_of_birth")
+            .jsonPath("$.dateOfBirth")
             .isEqualTo("2025-03-20")
 
         // 登録番号とマイクロチップを変えても、この繁殖成績の登録枠は既に埋まっている。
@@ -155,7 +155,7 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .expectStatus()
             .isEqualTo(409)
             .expectBody()
-            .jsonPath("$.error_code")
+            .jsonPath("$.errorCode")
             .isEqualTo("foal-limit-reached")
             .jsonPath("$.limit")
             .isEqualTo(1)
@@ -184,20 +184,20 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
                     mapOf(
-                        "breeding_registration_id" to broodmareRegistrationId,
+                        "breedingRegistrationId" to broodmareRegistrationId,
                         "covering" to
                             mapOf(
                                 "type" to "DOMESTIC",
-                                "stallion_registration_id" to stallionRegistrationId,
-                                "covering_date" to "2024-04-01",
-                                "covering_place" to "北海道",
-                                "certificate_number" to "E2E-C-2024-0001",
-                                "stud_certificate" to
+                                "stallionRegistrationId" to stallionRegistrationId,
+                                "coveringDate" to "2024-04-01",
+                                "coveringPlace" to "北海道",
+                                "certificateNumber" to "E2E-C-2024-0001",
+                                "studCertificate" to
                                     mapOf(
                                         "number" to "E2E-S-2024-0001",
-                                        "valid_regions" to listOf("北海道"),
-                                        "valid_period_start" to "2024-01-01",
-                                        "valid_period_end" to "2024-12-31",
+                                        "validRegions" to listOf("北海道"),
+                                        "validPeriodStart" to "2024-01-01",
+                                        "validPeriodEnd" to "2024-12-31",
                                     ),
                             ),
                     ),
@@ -222,7 +222,7 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             )
             .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
             .contentType(MediaType.APPLICATION_JSON)
-            .body(mapOf("outcome" to "LIVE_FOAL", "foaling_date" to "2025-03-20"))
+            .body(mapOf("outcome" to "LIVE_FOAL", "foalingDate" to "2025-03-20"))
             .exchange()
             .expectStatus()
             .isOk

@@ -1,6 +1,6 @@
 # 0012. REST 命名規約を URL=camelCase / ボディ=snake_case に確定する
 
-- Status: Accepted
+- Status: Superseded by [ADR-0098](0098-rest-json-camel-case.md)
 - Date: 2026-06-21
 - Deciders: ptiringo
 

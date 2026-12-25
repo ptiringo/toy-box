@@ -23,7 +23,7 @@ fun InvalidMicrochipNumber.toProblemDetail(): ProblemDetail =
         status = HttpStatus.BAD_REQUEST,
         code = "invalid-microchip-number",
         title = "Invalid microchip number",
-        detail = "microchip_number は 15 桁の数字でなければなりません。",
+        detail = "microchipNumber は 15 桁の数字でなければなりません。",
     )
 
 /**
@@ -40,4 +40,4 @@ fun HorseInspectionNotFound.toProblemDetail(): ProblemDetail =
             title = "Horse inspection not found",
             detail = "指定された ID の審査は存在しません。",
         )
-        .apply { setProperty("inspection_id", id) }
+        .apply { setProperty("inspectionId", id) }

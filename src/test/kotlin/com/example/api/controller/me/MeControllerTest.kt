@@ -70,7 +70,7 @@ class MeControllerTest(val mockMvc: MockMvc) {
     }
 
     @Test
-    fun `初回セットアップに成功すると 200 と account_id を返す`() {
+    fun `初回セットアップに成功すると 200 と accountId を返す`() {
         val subject = "me-controller-test-new-subject"
         every { accounts.findBySubjectId(SubjectId(subject)) } returns null
         every { accounts.saveIfAbsent(any()) } answers { firstArg<Account>() }
@@ -86,16 +86,16 @@ class MeControllerTest(val mockMvc: MockMvc) {
             .assertThat()
             .hasStatusOk()
             .bodyJson()
-            .extractingPath("$.account_id")
+            .extractingPath("$.accountId")
             .isNotNull
 
-        // account_id は Account.create() が自動採番するため、応答値そのものではなく
+        // accountId は Account.create() が自動採番するため、応答値そのものではなく
         // save に渡された Account が持つ subjectId で本人性を確かめる。
         assert(created.subjectId == SubjectId(subject))
     }
 
     @Test
-    fun `既にセットアップ済みでも 200 と account_id を返す`() {
+    fun `既にセットアップ済みでも 200 と accountId を返す`() {
         val subject = "me-controller-test-existing-subject"
         val existing = Account.create(subject).getOrThrow { AssertionError(it.toString()) }
         every { accounts.findBySubjectId(SubjectId(subject)) } returns existing
@@ -108,7 +108,7 @@ class MeControllerTest(val mockMvc: MockMvc) {
             .assertThat()
             .hasStatusOk()
             .bodyJson()
-            .extractingPath("$.account_id")
+            .extractingPath("$.accountId")
             .isEqualTo(existing.id.value.toString())
     }
 
@@ -125,7 +125,7 @@ class MeControllerTest(val mockMvc: MockMvc) {
             .hasStatus(HttpStatus.INTERNAL_SERVER_ERROR)
             .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
             .bodyJson()
-            .extractingPath("$.error_code")
+            .extractingPath("$.errorCode")
             .isEqualTo("invalid-subject")
     }
 }
