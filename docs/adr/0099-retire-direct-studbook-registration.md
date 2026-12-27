@@ -22,4 +22,4 @@
 
 - 破壊的変更となる。一覧取得の GET は残るため、旧 POST には 405 が返る。呼び出し側は父母の ID・生年月日の指定を繁殖成績 ID に置き換える。
 - 旧経路で登録済みの馬は `bredFrom = null` のまま復元する。過去の登録を推測で枠に割り当てないため、既存馬は枠の集計に含まれない。
-- 分娩結果が生産なら、繁殖成績報告書の提出前でも登録できる。[2026 年の定期登録審査案内](https://www.jairs.jp/contents/archives/2026/2026-027-01.pdf#page=1) では提出された報告書を基に申込書を作る。提出済みを登録の前提とするかは [#1171](https://github.com/ptiringo/toy-box/issues/1171) で検討する。
+- 分娩結果が生産なら、繁殖成績報告書の提出前でも登録できる。[2026 年の定期登録審査案内](https://www.jairs.jp/contents/archives/2026/2026-027-01.pdf#page=1) では提出された報告書を基に申込書を作る。提出済みを登録の前提とするかは [#1171](https://github.com/ptiringo/toy-box/issues/1171) で検討し、[ADR-0100](0100-foal-registration-independent-of-breeding-report.md) で提出済みを要求しないと決めた。

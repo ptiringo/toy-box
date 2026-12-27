@@ -50,12 +50,7 @@ class BreedingReplayTest(private val engine: ReplayEngine) : PostgresContainerSu
             "想定外の停止: ${outcome.stoppedAt} / ${outcome.stopReason} / steps=${outcome.steps}"
         }
         assert(outcome.steps.all { it.ok })
-        assert(outcome.steps.map { it.step }.contains(ReplayStep.SUBMIT_BREEDING_REPORT))
-        assert(
-            outcome.steps
-                .map { it.step }
-                .containsAll(listOf(ReplayStep.REGISTER_FOAL, ReplayStep.NAME_FOAL)),
-        )
+        assertFoalingSequence(outcome)
     }
 
     @Test
@@ -68,18 +63,8 @@ class BreedingReplayTest(private val engine: ReplayEngine) : PostgresContainerSu
             "想定外の停止: ${outcome.stoppedAt} / ${outcome.stopReason} / steps=${outcome.steps}"
         }
         assert(outcome.steps.all { it.ok })
-        assert(
-            outcome.steps
-                .map { it.step }
-                .containsAll(
-                    listOf(
-                        ReplayStep.RECORD_COVERING,
-                        ReplayStep.REGISTER_FOAL,
-                        ReplayStep.NAME_FOAL,
-                        ReplayStep.SUBMIT_BREEDING_REPORT,
-                    ),
-                ),
-        )
+        assert(outcome.steps.any { it.step == ReplayStep.RECORD_COVERING })
+        assertFoalingSequence(outcome)
         assert(
             outcome.steps.none {
                 it.step in
@@ -101,10 +86,22 @@ class BreedingReplayTest(private val engine: ReplayEngine) : PostgresContainerSu
             "出生報告に到達しないまま停止: " +
                 "stoppedAt=${outcome.stoppedAt} / ${outcome.stopReason} / steps=${outcome.steps}"
         }
-        // 双子の 2 頭目（TWIN 枠）が登録枠の上限で弾かれず通ること（#625）
-        val registered = outcome.steps.filter { it.step == ReplayStep.REGISTER_FOAL }
-        assert(registered.size == 2 && registered.all { it.ok }) { "steps=${outcome.steps}" }
-        assert(outcome.steps.count { it.step == ReplayStep.NAME_FOAL && it.ok } == 2)
+        assertFoalingSequence(outcome, twins = true)
+    }
+
+    /** 報告書の提出は繁殖成績ごとに 1 回、登録と命名は産駒ごとに行う。 */
+    private fun assertFoalingSequence(outcome: HorseReplayOutcome, twins: Boolean = false) {
+        val steps = outcome.steps.dropWhile { it.step != ReplayStep.REPORT_FOALING }
+        val expected = buildList {
+            add(ReplayStep.REPORT_FOALING)
+            add(ReplayStep.SUBMIT_BREEDING_REPORT)
+            repeat(if (twins) 2 else 1) {
+                add(ReplayStep.REGISTER_FOAL)
+                add(ReplayStep.NAME_FOAL)
+            }
+        }
+        assert(steps.map { it.step } == expected)
+        assert(steps.all { it.ok })
     }
 
     @Test
@@ -121,11 +118,10 @@ class BreedingReplayTest(private val engine: ReplayEngine) : PostgresContainerSu
     }
 
     @Test
-    fun `産駒なしの年は産駒登録を経ずに繁殖成績報告まで到達する`() {
+    fun `産駒なしの年は繁殖成績報告を提出し産駒登録と命名を行わない`() {
         val outcome = engine.run(actor, FixtureLoader.load("02-domestic-barren.json"))
 
-        // 同上。産駒登録が「無いこと」は、繁殖成績報告まで到達して初めて「スキップされた」と言える。
-        // 分岐地点に到達していなければ「停止＝発見」なので失敗にせず skip する。
+        // 産駒登録の分岐に進めるのは繁殖成績報告が成功した後。手前で停止した場合は skip する。
         assumeTrue(outcome.steps.any { it.step == ReplayStep.SUBMIT_BREEDING_REPORT && it.ok }) {
             "繁殖成績報告の分岐地点（SUBMIT_BREEDING_REPORT）に到達しないまま停止: " +
                 "stoppedAt=${outcome.stoppedAt} / ${outcome.stopReason} / steps=${outcome.steps}"
