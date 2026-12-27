@@ -141,9 +141,27 @@ class RegisterBroughtInFoalTest {
         )
 
     @Test
-    fun `双子でない生産の 1 頭目は PRIMARY 枠で登録される`() {
+    fun `繁殖成績報告書が未提出でも単子を PRIMARY 枠に登録できる`() {
         val result = overseasResult()
+        assert(result.reportSubmittedOn == null)
+        assertRegisteredInPrimarySlot(result)
+    }
 
+    @Test
+    fun `繁殖成績報告書を期限内に提出した場合も単子を登録できる`() {
+        val result = overseasResult().submitReport(LocalDate.of(2000, 5, 31)).unwrap()
+        assert(result.reportSubmittedLate == false)
+        assertRegisteredInPrimarySlot(result)
+    }
+
+    @Test
+    fun `繁殖成績報告書を期限後に提出した場合も単子を登録できる`() {
+        val result = overseasResult().submitReport(LocalDate.of(2000, 6, 1)).unwrap()
+        assert(result.reportSubmittedLate == true)
+        assertRegisteredInPrimarySlot(result)
+    }
+
+    private fun assertRegisteredInPrimarySlot(result: BreedingResult) {
         val foal = register(result, emptySet()).unwrap()
 
         assert(foal.bredFrom == FoalSlot(result.id, FoalPosition.PRIMARY))

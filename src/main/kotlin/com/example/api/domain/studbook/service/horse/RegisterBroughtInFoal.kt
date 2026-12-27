@@ -26,6 +26,8 @@ import com.github.michaelbull.result.mapError
  * 判定の順は、種付が海外種付か（[RegisterBroughtInFoalError.NotOverseasCovering]）→ 生産か
  * （[RegisterBroughtInFoalError.NotLiveFoal]）→ 委譲先 [BloodHorse.createBroughtIn] の前提条件。
  *
+ * 繁殖成績報告書の提出状況だけで産駒の登録を拒否しない（ADR-0100）。
+ *
  * @param breedingResult 産駒が生じた繁殖成績（種付が海外種付で、分娩結果が報告済みであること）
  * @param dam 母（雌）の軽種馬。繁殖登録の `registeredHorseId` に対応する個体を上位で解決して渡す
  * @param foalIdentity 申請者が持ち込む仔馬自身の個体識別情報（生年月日を除く）

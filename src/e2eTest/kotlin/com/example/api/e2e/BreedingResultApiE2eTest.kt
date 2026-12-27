@@ -109,7 +109,7 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
     }
 
     @Test
-    fun `国内種付の分娩報告から産駒を登録でき、単子の同じ成績からはもう登録できない`() {
+    fun `国内種付の単子を繁殖成績報告書の提出前に登録でき、提出後も同じ成績からはもう登録できない`() {
         val breedingResultId =
             recordCovering(
                 seedRegistration(sex = "FEMALE", suffix = "MARE"),
@@ -154,7 +154,8 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
                 .responseBody
         assertRegisteredFoal(String(created!!))
 
-        // 登録番号とマイクロチップを変えても、この繁殖成績の登録枠は既に埋まっている。
+        // 血統登録と年次報告は独立している。後から提出しても消費済みの枠は戻らない。
+        submitReport(breedingResultId)
         registerFoal("E2E-FOAL-002", "392140000030004")
             .expectStatus()
             .isEqualTo(409)

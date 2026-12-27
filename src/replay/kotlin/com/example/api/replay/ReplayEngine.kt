@@ -97,7 +97,7 @@ class ReplayEngine(
         }
 
     /**
-     * 種付を行った年の経路: seed ×2 → 繁殖登録 ×2 → 種付 → 種付成績報告 → 出生報告 → 産駒登録 → 馬名登録 → 繁殖成績報告。
+     * 種付を行った年の経路: seed ×2 → 繁殖登録 ×2 → 種付 → 種付成績報告 → 分娩結果記録 → 繁殖成績報告 → 産駒登録 → 馬名登録。
      *
      * 海外種付（持込馬の経路。#624）の年は、父が日本の繁殖登録を持たない外国種牡馬なので、種牡馬の seed・繁殖登録・
      * 種付成績報告（雄側）を通らない。種付は海外種付として、産駒は持込馬として登録する。
@@ -173,7 +173,7 @@ class ReplayEngine(
             ) ?: return session.stop()
         }
 
-        // 4. 出生報告。
+        // 4. 分娩結果の記録。
         session.step(
             ReplayStep.REPORT_FOALING,
             reportFoaling(
@@ -185,7 +185,24 @@ class ReplayEngine(
             ),
         ) ?: return session.stop()
 
-        // 5. 産駒血統登録 → 6. 馬名登録（LiveFoal かつ産駒情報があるときのみ）。
+        // 5. 繁殖成績報告（雌側・翌年 5/31 期限）。
+        //    定期登録審査の通常の手順を再現する。産駒登録自体は提出前にも行える（ADR-0100）。
+        session.step(
+            ReplayStep.SUBMIT_BREEDING_REPORT,
+            submitBreedingReport(
+                actor,
+                Command.now(
+                    SubmitBreedingReportCommand(breedingResult.id.value),
+                    seasonClock(
+                        submissionInstant(
+                            LocalDate.parse(synth.submissions.breedingReportSubmittedOn),
+                        ),
+                    ),
+                ),
+            ),
+        ) ?: return session.stop()
+
+        // 6. 産駒血統登録 → 7. 馬名登録（LiveFoal かつ産駒情報があるときのみ）。
         //    未命名の産駒（JBIS 上も馬名が付いていない）は馬名登録を行わない。
         //    双子の生産はもう一頭（twinFoal）も同じ手順で登録する（2 頭目は TWIN 枠。#625）。
         val foals =
@@ -221,22 +238,6 @@ class ReplayEngine(
                 ) ?: return session.stop()
             }
         }
-
-        // 7. 繁殖成績報告（雌側・翌年 5/31 期限）。
-        session.step(
-            ReplayStep.SUBMIT_BREEDING_REPORT,
-            submitBreedingReport(
-                actor,
-                Command.now(
-                    SubmitBreedingReportCommand(breedingResult.id.value),
-                    seasonClock(
-                        submissionInstant(
-                            LocalDate.parse(synth.submissions.breedingReportSubmittedOn),
-                        ),
-                    ),
-                ),
-            ),
-        ) ?: return session.stop()
 
         return session.complete()
     }

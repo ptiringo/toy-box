@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test
 /** registerFoal ドメインサービスのユニットテスト */
 class RegisterFoalTest {
     private val registrationNumber = PedigreeRegistrationNumber.create("2024104567").unwrap()
-    private val foalingDate = LocalDate.of(2024, 3, 20)
+    private val foalingDate = LocalDate.of(2025, 3, 20)
 
     private fun liveFoalResult() =
         BreedingFixture.breedingResult()
@@ -157,9 +157,27 @@ class RegisterFoalTest {
         )
 
     @Test
-    fun `双子でない生産の 1 頭目は PRIMARY 枠で登録される`() {
+    fun `繁殖成績報告書が未提出でも単子を PRIMARY 枠に登録できる`() {
         val result = liveFoalResult()
+        assert(result.reportSubmittedOn == null)
+        assertRegisteredInPrimarySlot(result)
+    }
 
+    @Test
+    fun `繁殖成績報告書を期限内に提出した場合も単子を登録できる`() {
+        val result = liveFoalResult().submitReport(LocalDate.of(2025, 5, 31)).unwrap()
+        assert(result.reportSubmittedLate == false)
+        assertRegisteredInPrimarySlot(result)
+    }
+
+    @Test
+    fun `繁殖成績報告書を期限後に提出した場合も単子を登録できる`() {
+        val result = liveFoalResult().submitReport(LocalDate.of(2025, 6, 1)).unwrap()
+        assert(result.reportSubmittedLate == true)
+        assertRegisteredInPrimarySlot(result)
+    }
+
+    private fun assertRegisteredInPrimarySlot(result: BreedingResult) {
         val foal = register(result, emptySet()).unwrap()
 
         assert(foal.bredFrom == FoalSlot(result.id, FoalPosition.PRIMARY))
@@ -179,7 +197,7 @@ class RegisterFoalTest {
         val foal = register(result, setOf(FoalPosition.PRIMARY)).unwrap()
 
         assert(foal.bredFrom == FoalSlot(result.id, FoalPosition.TWIN))
-        assert(foal.dateOfBirth.value == LocalDate.of(2024, 3, 21))
+        assert(foal.dateOfBirth.value == foalingDate.plusDays(1))
     }
 
     @Test

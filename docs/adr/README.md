@@ -109,3 +109,4 @@
 | [0097](0097-impersonation-for-claude-sessions-only.md) | viewer SA への impersonation を Claude Code セッションだけに掛ける | Accepted |
 | [0098](0098-rest-json-camel-case.md) | REST API の JSON プロパティを camelCase に統一する | Accepted |
 | [0099](0099-retire-direct-studbook-registration.md) | 国内種付の産駒の血統登録を繁殖成績からの登録に一本化する | Accepted |
+| [0100](0100-foal-registration-independent-of-breeding-report.md) | 産駒の血統登録に繁殖成績報告書の提出済みを要求しない | Accepted |

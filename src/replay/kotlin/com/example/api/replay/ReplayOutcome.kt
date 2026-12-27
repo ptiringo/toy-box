@@ -10,9 +10,9 @@ enum class ReplayStep {
     RECORD_UNCOVERED,
     SUBMIT_COVERING_REPORT,
     REPORT_FOALING,
+    SUBMIT_BREEDING_REPORT,
     REGISTER_FOAL,
     NAME_FOAL,
-    SUBMIT_BREEDING_REPORT,
 }
 
 /** 1 段階の実行結果。ok=false のとき detail に弾いた 〜Error の文字列表現を入れる。 */

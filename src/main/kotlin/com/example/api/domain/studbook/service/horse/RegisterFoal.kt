@@ -30,6 +30,8 @@ import com.github.michaelbull.result.mapError
  * 海外種付（[Covering.Overseas]）の産駒＝持込馬は父が日本の繁殖登録を持たないため、本サービスでは登録せず
  * [RegisterFoalError.NotDomesticCovering] を返す（持込馬の経路は registerBroughtInFoal。#624）。
  *
+ * 繁殖成績報告書の提出状況だけで産駒の登録を拒否しない（ADR-0100）。
+ *
  * @param breedingResult 産駒が生じた繁殖成績（分娩結果が報告済みであること）
  * @param sire 父（雄）の軽種馬。`breedingResult.covering.stallionId` に対応する個体を上位で解決して渡す
  * @param dam 母（雌）の軽種馬。繁殖登録の `registeredHorseId` に対応する個体を上位で解決して渡す
