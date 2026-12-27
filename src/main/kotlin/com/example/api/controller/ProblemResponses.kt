@@ -17,7 +17,7 @@ import org.springframework.web.ErrorResponseException
  *
  * 典型的な使い方:
  * ```
- * registerInStudBook(command)
+ * registerFoalUseCase(actor, command)
  *     .mapError { it.toProblemDetail() } // ドメイン/アプリエラー → ProblemDetail（アダプタの方針）
  *     .orThrowProblem()                  // Err なら funnel へ送出、Ok なら値を取り出す
  *     .toResponse()

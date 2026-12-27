@@ -33,7 +33,7 @@ import org.springframework.web.bind.annotation.RestController
  * 審査リソースの HTTP アダプター（#484）。
  *
  * Google AIP のリソース指向設計に従い、コレクション `/api/worlds/{worldId}/horseInspections` に対する Create（審査の記録）と
- * Get（審査の参照）を提供する。血統登録の内部で審査を生成する既存経路（`RegisterInStudBookUseCase`）は そのままに、審査を単独で記録・参照できる対外 API
+ * Get（審査の参照）を提供する。血統登録の内部で審査を生成する既存経路（`RegisterFoalUseCase`）は そのままに、審査を単独で記録・参照できる対外 API
  * 経路を足す。エラーレスポンスは RFC 9457 (Problem Details) 形式で返す。
  *
  * 世界スコープ（`/api/worlds/{worldId}/...`、ADR-0067）配下に居る。ハンドラの `worldId` は OpenAPI に path parameter

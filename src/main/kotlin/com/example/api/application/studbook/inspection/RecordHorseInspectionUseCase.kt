@@ -32,7 +32,7 @@ data class RecordHorseInspectionCommand(
 /**
  * 審査記録ユースケース。
  *
- * 血統登録の内部で審査を生成する経路（[com.example.api.application.studbook.horse.RegisterInStudBookUseCase]）とは
+ * 血統登録の内部で審査を生成する経路（[com.example.api.application.studbook.horse.RegisterFoalUseCase]）とは
  * 独立に、確定済みの審査を単独で記録する対外 API 経路（#484。登録フロー側は不変）。境界の生入力を [MicrochipNumber]
  * に検証変換し、[HorseInspection.create] で採番・生成して保存する。
  *

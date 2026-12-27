@@ -31,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional
  * 移行取り込み血統登録ユースケースの入力コマンド。
  *
  * 先行する登録原簿に血統登録済みの馬をシステム境界で取り込む際の生入力（JAIRS への新規登録申請ではない。 #633 /
- * ADR-0069）。輸入馬（[RegisterImportedHorseCommand]）と異なり原産国・揚陸日を持たず、 内国産馬と異なり父母 ID・DNA 親子判定結果も持たない。VO
- * で表す項目（番号・マイクロチップ・生産者）は 素の文字列で受け取り、ユースケース内で各 VO の `create` を通して検証する。
+ * ADR-0069）。輸入馬（[RegisterImportedHorseCommand]）と異なり原産国・揚陸日を持たず、 国内種付の産駒と異なり繁殖成績 ID・DNA
+ * 親子判定結果も持たない。VO で表す項目（番号・マイクロチップ・生産者）は 素の文字列で受け取り、ユースケース内で各 VO の `create` を通して検証する。
  *
  * @property sex 性
  * @property coatColor 毛色

@@ -96,7 +96,7 @@ sealed interface RegisterInStudBookError {
  * @property origin 出自（内国産＝父母ID／輸入＝原産国・揚陸日／移行取り込み＝属性なし）。相互排他を [Origin] で型強制する
  * @property name 馬名。未命名なら null。命名は [assignName] でのみ行う
  * @property bredFrom 生まれた繁殖成績と、その中での枠（[FoalSlot]）。繁殖成績から登録した産駒（内国産・持込馬）だけが持ち、
- *   輸入馬・移行取り込み・繁殖成績を経ない直接の血統登録では null（ADR-0092）
+ *   輸入馬・移行取り込み・旧経路で直接登録した既存馬では null（ADR-0092、ADR-0099）
  */
 @AggregateRoot
 class BloodHorse
@@ -180,6 +180,7 @@ private constructor(
          * @param entry 仔馬自身の個体識別情報（性・毛色・品種・生年月日・生産者）
          * @param inspection 確定済みの個体識別・親子判定審査（親子判定が確認済みであること）
          * @param registrationNumber 交付される血統登録番号
+         * @param bredFrom 国内種付の繁殖成績から割り当てた登録枠（ADR-0099）
          * @return 生成された [BloodHorse]、または前提条件違反を表す [RegisterInStudBookError]
          */
         fun create(
@@ -188,7 +189,7 @@ private constructor(
             entry: StudBookEntry,
             inspection: HorseInspection,
             registrationNumber: PedigreeRegistrationNumber,
-            bredFrom: FoalSlot? = null,
+            bredFrom: FoalSlot,
         ): Result<BloodHorse, RegisterInStudBookError> {
             val violation =
                 if (sire.sex != Sex.MALE) RegisterInStudBookError.SireNotMale

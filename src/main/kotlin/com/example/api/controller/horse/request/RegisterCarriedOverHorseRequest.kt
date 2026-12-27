@@ -12,7 +12,7 @@ import java.time.LocalDate
  * `POST /api/worlds/{worldId}/bloodHorses:registerCarriedOver` のリクエストボディ。
  *
  * 先行する登録原簿に血統登録済みの馬をシステム境界で取り込む移行経路の入力（JAIRS への新規登録申請では ない。#633 /
- * ADR-0069）。内国産馬（[RegisterBloodHorseRequest]）と異なり父母 ID・DNA 判定を受け取らず、
+ * ADR-0069）。国内種付の産駒（[RegisterFoalRequest]）と異なり繁殖成績 ID・DNA 判定を受け取らず、
  * 輸入馬（[RegisterImportedHorseRequest]）と異なり原産国・揚陸日も受け取らない。enum 項目は HTTP 契約専用の `〜Dto` enum で受け取り、VO
  * で表す項目は素の文字列で受け取ってユースケースで検証する。
  *

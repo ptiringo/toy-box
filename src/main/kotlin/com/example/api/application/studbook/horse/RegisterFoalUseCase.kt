@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional
 /**
  * 生産産駒登録ユースケースの入力コマンド。
  *
- * 生産（分娩）された仔馬の血統登録申請に相当する境界の生入力。父・母・出生日は申請者が持ち込まず、報告済みの 繁殖成績（[breedingResultId]）から定まる:
+ * 生産（分娩）された仔馬の血統登録申請に相当する境界の生入力。父・母・出生日は申請者が持ち込まず、分娩結果を記録した繁殖成績（[breedingResultId]）から定まる:
  * - 父 =
  *   国内種付（`Covering.Domestic.stallionId`）の種牡馬。海外種付の産駒は持込馬の経路（[RegisterBroughtInFoalUseCase]）で登録する
  * - 母 = 繁殖登録（`breedingRegistration.registeredHorseId`、ロールは繁殖牝馬）の繁殖牝馬
@@ -108,7 +108,7 @@ sealed interface RegisterFoalUseCaseError {
  * 生産産駒登録ユースケース。
  *
  * 境界の生入力を VO に変換し（不正なら検証エラー）、繁殖成績・繁殖登録・父（種付の種牡馬）・母（繁殖牝馬）を 各ポートで引き当て、ドメインサービス registerFoal
- * で前提条件（分娩結果が生産であること、および委譲先 registerInStudBook の父=雄・母=雌・DNA 親子整合・品種整合・毛色整合）を検証してから、誕生した
+ * で前提条件（分娩結果が生産であること、および委譲先 [BloodHorse.create] の父=雄・母=雌・DNA 親子整合・品種整合・毛色整合）を検証してから、誕生した
  * [BloodHorse] を永続化する。 Controller 層は本クラスのみに依存し、ポートやドメインサービスは知らない。
  *
  * 血統登録番号の一意性は、原簿を共有する以上どの登録経路でも等しく成り立つ必要があるため、他の登録経路と同じ ドメインサービス

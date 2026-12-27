@@ -42,6 +42,12 @@ class OpenApiTest(private val restTestClient: RestTestClient) : PostgresContaine
             .isEqualTo("3.1.0")
             .jsonPath("$.info.title")
             .isEqualTo("toy-box")
+            .jsonPath("$.paths['/api/worlds/{worldId}/bloodHorses'].get")
+            .isNotEmpty
+            .jsonPath("$.paths['/api/worlds/{worldId}/bloodHorses'].post")
+            .doesNotExist()
+            .jsonPath("$.paths['/api/worlds/{worldId}/bloodHorses:registerFoal'].post")
+            .isNotEmpty
             .jsonPath(
                 "$.components.schemas.BloodHorseSummaryResponse.properties.registrationNumber.type",
             )

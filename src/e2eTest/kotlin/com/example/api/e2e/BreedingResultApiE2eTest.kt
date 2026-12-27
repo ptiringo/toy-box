@@ -137,18 +137,22 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
                 )
                 .exchange()
 
-        registerFoal("E2E-FOAL-001", "392140000030003")
-            .expectStatus()
-            .isCreated
-            .expectBody()
-            .jsonPath("$.origin.type")
-            .isEqualTo("DOMESTIC")
-            .jsonPath("$.origin.sireId")
-            .isNotEmpty
-            .jsonPath("$.origin.damId")
-            .isNotEmpty
-            .jsonPath("$.dateOfBirth")
-            .isEqualTo("2025-03-20")
+        val created =
+            registerFoal("E2E-FOAL-001", "392140000030003")
+                .expectStatus()
+                .isCreated
+                .expectBody()
+                .jsonPath("$.origin.type")
+                .isEqualTo("DOMESTIC")
+                .jsonPath("$.origin.sireId")
+                .isNotEmpty
+                .jsonPath("$.origin.damId")
+                .isNotEmpty
+                .jsonPath("$.dateOfBirth")
+                .isEqualTo("2025-03-20")
+                .returnResult()
+                .responseBody
+        assertRegisteredFoal(String(created!!))
 
         // 登録番号とマイクロチップを変えても、この繁殖成績の登録枠は既に埋まっている。
         registerFoal("E2E-FOAL-002", "392140000030004")
@@ -159,6 +163,35 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .isEqualTo("foal-limit-reached")
             .jsonPath("$.limit")
             .isEqualTo(1)
+    }
+
+    /** 審査との JOIN で得るマイクロチップ番号と、繁殖成績から決まる父母を含めて読み戻す。 */
+    private fun assertRegisteredFoal(created: String) {
+        val id = JsonPath.read<String>(created, "$.id")
+        restTestClient
+            .get()
+            .uri("/api/worlds/{worldId}/bloodHorses/{id}", worldId, id)
+            .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
+            .exchange()
+            .expectStatus()
+            .isOk
+            .expectBody()
+            .jsonPath("$.id")
+            .isEqualTo(id)
+            .jsonPath("$.registrationNumber")
+            .isEqualTo("E2E-FOAL-001")
+            .jsonPath("$.breeder")
+            .isEqualTo("テスト牧場")
+            .jsonPath("$.microchipNumber")
+            .isEqualTo("392140000030003")
+            .jsonPath("$.origin.type")
+            .isEqualTo("DOMESTIC")
+            .jsonPath("$.origin.sireId")
+            .isEqualTo(JsonPath.read<String>(created, "$.origin.sireId"))
+            .jsonPath("$.origin.damId")
+            .isEqualTo(JsonPath.read<String>(created, "$.origin.damId"))
+            .jsonPath("$.name")
+            .isEmpty
     }
 
     /** 繁殖登録を成立させて ID を返す（種付の当事者はいずれも繁殖登録済みであることが前提）。 */

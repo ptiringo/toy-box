@@ -6,7 +6,6 @@ import com.example.api.application.studbook.horse.RegisterBroughtInFoalUseCaseEr
 import com.example.api.application.studbook.horse.RegisterCarriedOverHorseUseCaseError
 import com.example.api.application.studbook.horse.RegisterFoalUseCaseError
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCaseError
-import com.example.api.application.studbook.horse.RegisterInStudBookUseCaseError
 import com.example.api.controller.problem
 import com.example.api.domain.studbook.model.horse.bloodhorse.RegisterInStudBookError
 import com.example.api.domain.studbook.service.horse.RegisterBroughtInFoalError
@@ -96,40 +95,6 @@ fun NameHorseUseCaseError.toProblemDetail(): ProblemDetail =
                     detail = "対象の軽種馬が他の更新と競合しました。最新の状態を取得してやり直してください。",
                 )
                 .apply { setProperty("bloodHorseId", bloodHorseId) }
-    }
-
-/**
- * [RegisterInStudBookUseCaseError] を RFC 9457 (`application/problem+json`) の [ProblemDetail] に変換する。
- *
- * - VO 検証エラーは入力不正として 400 Bad Request
- * - 申請された血統登録番号が既に他の軽種馬で採番済みは、原簿の既存登録番号と衝突するため 409 Conflict
- * - 父母の不在（ボディ内 sireId / damId の参照先不在）・ドメイン前提条件違反は、整った入力だが意味的に 処理できないため 422 Unprocessable
- *   Entity（判断基準は ADR-0018 / ADR-0021、api-design.md「404 vs 422」）
- */
-fun RegisterInStudBookUseCaseError.toProblemDetail(): ProblemDetail =
-    when (this) {
-        RegisterInStudBookUseCaseError.InvalidRegistrationNumber -> invalidRegistrationNumber()
-        is RegisterInStudBookUseCaseError.RegistrationNumberAlreadyTaken ->
-            registrationNumberAlreadyTaken(registrationNumber)
-        RegisterInStudBookUseCaseError.InvalidMicrochipNumber -> invalidMicrochipNumber()
-        RegisterInStudBookUseCaseError.BlankBreeder -> blankBreeder()
-        is RegisterInStudBookUseCaseError.SireNotFound ->
-            problem(
-                    status = HttpStatus.UNPROCESSABLE_CONTENT,
-                    code = "sire-not-found",
-                    title = "Sire not found",
-                    detail = "父として指定された軽種馬が存在しません。",
-                )
-                .apply { setProperty("sireId", sireId) }
-        is RegisterInStudBookUseCaseError.DamNotFound ->
-            problem(
-                    status = HttpStatus.UNPROCESSABLE_CONTENT,
-                    code = "dam-not-found",
-                    title = "Dam not found",
-                    detail = "母として指定された軽種馬が存在しません。",
-                )
-                .apply { setProperty("damId", damId) }
-        is RegisterInStudBookUseCaseError.PreconditionViolated -> cause.toProblemDetail()
     }
 
 private fun RegisterInStudBookError.toProblemDetail(): ProblemDetail =

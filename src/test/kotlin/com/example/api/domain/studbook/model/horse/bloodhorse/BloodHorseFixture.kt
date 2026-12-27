@@ -1,5 +1,7 @@
 package com.example.api.domain.studbook.model.horse.bloodhorse
 
+import com.example.api.domain.shared.generateId
+import com.example.api.domain.studbook.model.breeding.BreedingResultId
 import com.example.api.domain.studbook.model.inspection.DnaParentageResult
 import com.example.api.domain.studbook.model.inspection.HorseInspection
 import com.example.api.domain.studbook.model.inspection.MicrochipNumber
@@ -120,9 +122,12 @@ object BloodHorseFixture {
             registrationNumber = PedigreeRegistrationNumber.create("2002100501").unwrap(),
         )
 
+    fun foalSlot() = FoalSlot(BreedingResultId(generateId()), FoalPosition.PRIMARY)
+
     /** 既定値を持つ内国産の [BloodHorse]（父母を ID 参照する [Origin.Domestic]）を生成する。 */
     fun domesticBloodHorse(): BloodHorse =
         BloodHorse.create(
+                bredFrom = foalSlot(),
                 sire = bloodHorse(sex = Sex.MALE),
                 dam = bloodHorse(sex = Sex.FEMALE),
                 entry = studBookEntry(),

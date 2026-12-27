@@ -26,7 +26,7 @@ data class BloodHorseNotFound(val id: UUID)
  * 一覧の [ListBloodHorsesUseCase] と対になる by-id 照会。読み取りユースケースの名前は AIP の標準メソッド名 （Get /
  * List）に寄せる（`.claude/rules/architecture.md`「読み取り経路（軽量 CQRS / L2）」）。
  *
- * 書き込みユースケース（[RegisterInStudBookUseCase] 等）と同列に `@Service` で公開するが、依存するのは 書き込みポートではなく読み取りポート
+ * 書き込みユースケース（[RegisterFoalUseCase] 等）と同列に `@Service` で公開するが、依存するのは 書き込みポートではなく読み取りポート
  * [BloodHorseQueries]。集約を組まず [BloodHorseDetailView] を返す。
  *
  * @return 照会できた [BloodHorseDetailView]、または対象不在を表す [BloodHorseNotFound]
