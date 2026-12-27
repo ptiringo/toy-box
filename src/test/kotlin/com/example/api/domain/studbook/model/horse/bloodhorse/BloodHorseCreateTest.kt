@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 
 /** [BloodHorse.create]（内国産馬の血統登録）のユニットテスト */
 class BloodHorseCreateTest {
+    private val slot = BloodHorseFixture.foalSlot()
     private val registrationNumber = PedigreeRegistrationNumber.create("2023104567").unwrap()
 
     @Test
@@ -18,7 +19,7 @@ class BloodHorseCreateTest {
         val inspection = BloodHorseFixture.inspection()
 
         val bloodHorse =
-            BloodHorse.create(sire, dam, entry, inspection, registrationNumber).unwrap()
+            BloodHorse.create(sire, dam, entry, inspection, registrationNumber, slot).unwrap()
 
         assert(bloodHorse.origin == Origin.Domestic(sireId = sire.id, damId = dam.id))
         assert(bloodHorse.breedType == BreedType.THOROUGHBRED)
@@ -33,7 +34,14 @@ class BloodHorseCreateTest {
         val entry = BloodHorseFixture.studBookEntry()
 
         val result =
-            BloodHorse.create(sire, dam, entry, BloodHorseFixture.inspection(), registrationNumber)
+            BloodHorse.create(
+                sire,
+                dam,
+                entry,
+                BloodHorseFixture.inspection(),
+                registrationNumber,
+                slot,
+            )
 
         assert(result.getError() == RegisterInStudBookError.SireNotMale)
     }
@@ -45,7 +53,14 @@ class BloodHorseCreateTest {
         val entry = BloodHorseFixture.studBookEntry()
 
         val result =
-            BloodHorse.create(sire, dam, entry, BloodHorseFixture.inspection(), registrationNumber)
+            BloodHorse.create(
+                sire,
+                dam,
+                entry,
+                BloodHorseFixture.inspection(),
+                registrationNumber,
+                slot,
+            )
 
         assert(result.getError() == RegisterInStudBookError.DamNotFemale)
     }
@@ -60,7 +75,7 @@ class BloodHorseCreateTest {
                 parentage = ParentageDetermination.ByDna(DnaParentageResult.UNTESTED),
             )
 
-        val result = BloodHorse.create(sire, dam, entry, inspection, registrationNumber)
+        val result = BloodHorse.create(sire, dam, entry, inspection, registrationNumber, slot)
 
         assert(result.getError() == RegisterInStudBookError.ParentageNotConfirmed)
     }
@@ -72,7 +87,14 @@ class BloodHorseCreateTest {
         val entry = BloodHorseFixture.studBookEntry(breedType = BreedType.THOROUGHBRED)
 
         val result =
-            BloodHorse.create(sire, dam, entry, BloodHorseFixture.inspection(), registrationNumber)
+            BloodHorse.create(
+                sire,
+                dam,
+                entry,
+                BloodHorseFixture.inspection(),
+                registrationNumber,
+                slot,
+            )
 
         assert(result.getError() == RegisterInStudBookError.BreedMismatch)
     }
@@ -84,7 +106,14 @@ class BloodHorseCreateTest {
         val entry = BloodHorseFixture.studBookEntry(coatColor = CoatColor.GRAY)
 
         val result =
-            BloodHorse.create(sire, dam, entry, BloodHorseFixture.inspection(), registrationNumber)
+            BloodHorse.create(
+                sire,
+                dam,
+                entry,
+                BloodHorseFixture.inspection(),
+                registrationNumber,
+                slot,
+            )
 
         assert(result.getError() == RegisterInStudBookError.GrayFoalFromNonGrayParents)
     }
@@ -97,7 +126,14 @@ class BloodHorseCreateTest {
         val entry = BloodHorseFixture.studBookEntry(coatColor = CoatColor.BAY)
 
         val result =
-            BloodHorse.create(sire, dam, entry, BloodHorseFixture.inspection(), registrationNumber)
+            BloodHorse.create(
+                sire,
+                dam,
+                entry,
+                BloodHorseFixture.inspection(),
+                registrationNumber,
+                slot,
+            )
 
         assert(result.getError() == RegisterInStudBookError.NonChestnutFoalFromChestnutParents)
     }
@@ -109,7 +145,14 @@ class BloodHorseCreateTest {
         val entry = BloodHorseFixture.studBookEntry(coatColor = CoatColor.GRAY)
 
         val bloodHorse =
-            BloodHorse.create(sire, dam, entry, BloodHorseFixture.inspection(), registrationNumber)
+            BloodHorse.create(
+                    sire,
+                    dam,
+                    entry,
+                    BloodHorseFixture.inspection(),
+                    registrationNumber,
+                    slot,
+                )
                 .unwrap()
 
         assert(bloodHorse.coatColor == CoatColor.GRAY)

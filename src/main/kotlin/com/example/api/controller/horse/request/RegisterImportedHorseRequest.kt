@@ -11,7 +11,7 @@ import java.time.LocalDate
 /**
  * `POST /api/worlds/{worldId}/bloodHorses:registerImported` のリクエストボディ。
  *
- * 輸入馬・基礎輸入馬の登録申請フォームに相当する。内国産馬（[RegisterBloodHorseRequest]）と異なり父母 ID・DNA 判定は受け取らず、
+ * 輸入馬・基礎輸入馬の登録申請フォームに相当する。国内種付の産駒（[RegisterFoalRequest]）と異なり繁殖成績 ID・DNA 判定は受け取らず、
  * 代わりに原産国・揚陸日を受け取る。enum 項目（性・毛色・品種）は HTTP 契約専用の `〜Dto` enum で受け取り、ドメイン enum への変換は [toCommand] が
  * [toDomain] マッピングで行う。VO で表す項目（番号・マイクロチップ・生産者・原産国）は素の文字列で受け取り、 ユースケースで検証する。
  *

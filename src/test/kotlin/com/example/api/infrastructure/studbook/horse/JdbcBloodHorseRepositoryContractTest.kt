@@ -105,7 +105,15 @@ class JdbcBloodHorseRepositoryContractTest(
         )
 
     /** 内国産の父母を持つ命名済みの軽種馬を組み立てる（前提条件を満たす父=雄・母=雌・品種/ DNA 整合）。父母・仔馬自身の審査行は seed 済み。 */
-    private fun namedDomesticFoal(): BloodHorse {
+    private fun namedDomesticFoal(): BloodHorse =
+        domesticFoal(
+                FoalSlot(BreedingResultId(seeder.seedBreedingResultRow()), FoalPosition.PRIMARY),
+            )
+            .assignName(HorseName.create("オグリキャップ").unwrap())
+            .unwrap()
+            .aggregate
+
+    private fun domesticFoal(slot: FoalSlot): BloodHorse {
         // 血統登録番号は世界の中で一意（V22 / #652）で、本ヘルパーは同じ世界で繰り返し呼ばれるため、
         // 父・母・仔の番号は呼び出しごとに一意な値を振る。
         val sire =
@@ -126,6 +134,7 @@ class JdbcBloodHorseRepositoryContractTest(
             BloodHorse.create(
                     sire = sire,
                     dam = dam,
+                    bredFrom = slot,
                     entry = BloodHorseFixture.studBookEntry(sex = Sex.MALE),
                     inspection = BloodHorseFixture.inspection(),
                     registrationNumber =
@@ -133,7 +142,7 @@ class JdbcBloodHorseRepositoryContractTest(
                 )
                 .unwrap()
         seeder.seedInspectionFor(foal)
-        return foal.assignName(HorseName.create("オグリキャップ").unwrap()).unwrap().aggregate
+        return foal
     }
 
     @Test
@@ -423,25 +432,15 @@ class JdbcBloodHorseRepositoryContractTest(
     }
 
     /** 内国産の産駒を、指定の繁殖成績と枠に紐づけて永続化して返す（#625）。 */
-    private fun savedFoalBredFrom(slot: FoalSlot): BloodHorse {
-        val base = namedDomesticFoal()
-        val withSlot =
-            BloodHorse.reconstitute(
-                id = BloodHorseId(generateId()),
-                registrationNumber =
-                    PedigreeRegistrationNumber.create("FOAL-${generateId()}").unwrap(),
-                sex = base.sex,
-                coatColor = base.coatColor,
-                breedType = base.breedType,
-                dateOfBirth = base.dateOfBirth,
-                breeder = base.breeder,
-                inspectionId = base.inspectionId,
-                origin = base.origin,
-                name = null,
-                bredFrom = slot,
-                version = null,
-            )
-        return repository.save(worldId, withSlot).unwrap()
+    private fun savedFoalBredFrom(slot: FoalSlot): BloodHorse =
+        repository.save(worldId, domesticFoal(slot)).unwrap()
+
+    @Test
+    fun `旧経路で直接登録した内国産馬は登録枠なしで復元できる`() {
+        val row = rows.save(domesticRow())
+        val horse = checkNotNull(repository.findById(worldId, BloodHorseId(row.id)))
+        assert(horse.origin is Origin.Domestic)
+        assert(horse.bredFrom == null)
     }
 
     @Test

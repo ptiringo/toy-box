@@ -9,11 +9,10 @@ import java.util.UUID
 /**
  * 軽種馬リソースの表現（HTTP 契約）。
  *
- * 軽種馬リソースに対する操作（血統登録の Create、馬名登録の `:registerName` カスタムメソッドなど）は、
- * [AIP-133](https://google.aip.dev/133) / [AIP-136](https://google.aip.dev/136) に倣い
- * 一律でこのリソース表現全体を返す。父・母は登録済みの軽種馬IDで参照する。
+ * 軽種馬リソースに対する操作（`:registerFoal` や `:registerName` など）は、 [AIP-136](https://google.aip.dev/136) に倣い
+ * 一律でこのリソース表現全体を返す。国内種付の産駒の父・母は登録済みの軽種馬IDで参照する。
  *
- * 出自（内国産か輸入か）は相互排他なので、入れ子オブジェクト [origin] に discriminated union（`type` 判別子つき）として
+ * 出自は相互排他なので、入れ子オブジェクト [origin] に discriminated union（`type` 判別子つき）として
  * まとめる。リソース全体は単一表現（ADR-0008）を維持し、相互排他な部分だけを `oneOf` にする（ADR-0020）。
  *
  * @property id 軽種馬の生 UUID

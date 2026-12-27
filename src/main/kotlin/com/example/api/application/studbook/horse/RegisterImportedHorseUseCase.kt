@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional
 /**
  * 輸入馬血統登録ユースケースの入力コマンド。
  *
- * 輸入馬・基礎輸入馬の登録申請書に相当する境界の生入力。内国産馬（[RegisterInStudBookCommand]）と異なり父母 ID・DNA 親子判定結果は
+ * 輸入馬・基礎輸入馬の登録申請書に相当する境界の生入力。国内種付の産駒（[RegisterFoalCommand]）と異なり繁殖成績 ID・DNA 親子判定結果は
  * 持たず、代わりに原産国・揚陸日を持つ。VO で表す項目（番号・マイクロチップ・生産者・原産国）は素の文字列で受け取り、ユースケース内で 各 VO の `create` を通して検証する。
  *
  * @property sex 性
@@ -82,7 +82,7 @@ sealed interface RegisterImportedHorseUseCaseError {
  * 輸入馬血統登録ユースケース。
  *
  * 境界の生入力を VO に変換し（不正なら検証エラー）、生成ファクトリ [BloodHorse.createImported] で輸入馬の [BloodHorse] を生成して
- * 永続化する。父母が当システムに存在しないため、内国産馬の登録（[RegisterInStudBookUseCase]）のような父母の引き当て・前提条件検証は 行わない。Controller
+ * 永続化する。父母が当システムに存在しないため、内国産馬の登録（[RegisterFoalUseCase]）のような父母の引き当て・前提条件検証は 行わない。Controller
  * 層は本クラスのみに依存し、ドメインの生成経路の詳細は知らない。
  *
  * 血統登録番号の一意性は、原簿を共有する以上どの登録経路でも等しく成り立つ必要があるため、内国産馬の登録と同じ ドメインサービス

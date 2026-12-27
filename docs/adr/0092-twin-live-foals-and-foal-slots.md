@@ -4,6 +4,8 @@
 - Date: 2026-11-24
 - Deciders: ptiringo
 
+直接の血統登録で頭数を制限できない課題は [ADR-0099](0099-retire-direct-studbook-registration.md) で解消した。
+
 ## Context（背景・課題）
 
 実在の双子（母テスコパール、1991-03-20 生のリアルポルクス／リアルカストール。2 頭とも JRA 出走）を、モデルは表せなかった（#625）。分娩結果（`FoalingOutcome`）には「双子とも生存」が無く、replay ハーネスに流すと片方が黙って消えた。

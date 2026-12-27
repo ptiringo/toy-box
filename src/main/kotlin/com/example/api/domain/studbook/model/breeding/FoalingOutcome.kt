@@ -20,9 +20,9 @@ sealed interface FoalingOutcome {
     /**
      * 生産（産駒あり）。分娩により生存産駒を得た帰結。
      *
-     * ここで生じた産駒は、母（繁殖登録証明書）と父（[Covering] の種付証明書）を添えて血統登録 （registerInStudBook）される入力に接続する。産駒は血統登録の成立まで
-     * [com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorse] として実体化しない
-     * ため、本帰結は分娩日のみを保持する。
+     * 産駒の血統登録では、この分娩日を生年月日として使う。産駒は血統登録の成立まで
+     * [com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorse] として実体化しない ため、本帰結に産駒の ID
+     * は持たない。
      *
      * 双子として生産された場合は [twin] にもう一頭を持つ（様式第14号表「産駒あり」の双子欄と裏「双子の繁殖成績」欄）。
      * 双子かどうかで、この成績から血統登録できる産駒の上限（双子なら2頭・そうでなければ1頭）が決まる（ADR-0092）。

@@ -6,7 +6,10 @@ import com.example.api.domain.shared.Command
 import com.example.api.domain.shared.UpdateConflict
 import com.example.api.domain.shared.WorldId
 import com.example.api.domain.shared.generateId
+import com.example.api.domain.studbook.model.breeding.BreedingFixture
 import com.example.api.domain.studbook.model.breeding.BreedingResultId
+import com.example.api.domain.studbook.model.breeding.BreedingResultRepository
+import com.example.api.domain.studbook.model.breeding.FoalingOutcome
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorse
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseFixture
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseId
@@ -51,7 +54,8 @@ import org.springframework.test.context.TestConstructor.AutowireMode
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @TestConstructor(autowireMode = AutowireMode.ALL)
 class RegisterHorseTransactionRollbackTest(
-    private val registerInStudBook: RegisterInStudBookUseCase,
+    private val registerFoal: RegisterFoalUseCase,
+    private val breedingResults: BreedingResultRepository,
     private val registerImportedHorse: RegisterImportedHorseUseCase,
     private val failingRepository: FailingBloodHorseRepository,
     private val inspectionRows: HorseInspectionSpringDataRepository,
@@ -111,14 +115,22 @@ class RegisterHorseTransactionRollbackTest(
             BloodHorseFixture.bloodHorse(sex = Sex.MALE, registrationNumber = "2018101111")
         val damFixture =
             BloodHorseFixture.bloodHorse(sex = Sex.FEMALE, registrationNumber = "2018102222")
-        seeder.seedInspectionFor(sireFixture)
-        seeder.seedInspectionFor(damFixture)
-        val sire = failingRepository.save(worldId, sireFixture).unwrap()
-        val dam = failingRepository.save(worldId, damFixture).unwrap()
+        val sire = seeder.seedHorse(sireFixture)
+        val dam = seeder.seedHorse(damFixture)
+        val result =
+            BreedingFixture.breedingResult(
+                    broodmareRegistration =
+                        seeder.seedRegistration(BreedingFixture.breedingRegistration(dam)),
+                    stallionRegistration =
+                        seeder.seedRegistration(BreedingFixture.stallionRegistration(sire)),
+                )
+                .recordFoaling(FoalingOutcome.LiveFoal(LocalDate.of(2025, 3, 1)))
+                .unwrap()
+        breedingResults.save(worldId, result).unwrap()
         failingRepository.failOnSave = true
 
         assertThrows<DataAccessResourceFailureException> {
-            registerInStudBook(actor, command(domesticCommand(sire, dam)))
+            registerFoal(actor, command(domesticCommand(result.id)))
         }
 
         // 父・母の審査（seed 分の 2 行）は残り、ロールバックされた仔馬の審査は残らない
@@ -141,14 +153,12 @@ class RegisterHorseTransactionRollbackTest(
             registrationNumber = "2020900002",
         )
 
-    private fun domesticCommand(sire: BloodHorse, dam: BloodHorse) =
-        RegisterInStudBookCommand(
-            sireId = sire.id.value,
-            damId = dam.id.value,
+    private fun domesticCommand(resultId: BreedingResultId) =
+        RegisterFoalCommand(
+            breedingResultId = resultId.value,
             sex = Sex.MALE,
             coatColor = CoatColor.BAY,
             breedType = BreedType.THOROUGHBRED,
-            dateOfBirth = LocalDate.of(2025, 3, 1),
             breeder = "ノーザンファーム",
             microchipNumber = "392140000000003",
             dnaParentage = DnaParentageResult.CONSISTENT,

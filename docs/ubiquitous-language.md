@@ -51,7 +51,7 @@
 | Breeder | 生産者 | 値オブジェクト | 個体を生産した者。 | — |
 | FoalIdentity | 仔馬の個体識別 | 値オブジェクト | 産駒の個体識別情報。 | — |
 | Sex | 性 | （enum） | 雄（`MALE`）/ 雌（`FEMALE`）。父=雄・母=雌の前提検証、および繁殖ロール（`BreedingRole`）の決定に用いる。 | jMolecules 非付与のためカタログには出ない |
-| FoalSlot | 登録枠 | 値オブジェクト | 産駒が生まれた繁殖成績（`BreedingResultId`）と、その中での枠（`FoalPosition`）。`BloodHorse.bredFrom` として持ち、1 つの繁殖成績から登録できる頭数を数える（[ADR-0092](adr/0092-twin-live-foals-and-foal-slots.md)）。 | 繁殖成績を経ない登録（輸入馬・移行取り込み・直接の血統登録）は持たない |
+| FoalSlot | 登録枠 | 値オブジェクト | 産駒が生まれた繁殖成績（`BreedingResultId`）と、その中での枠（`FoalPosition`）。`BloodHorse.bredFrom` として持ち、1 つの繁殖成績から登録できる頭数を数える（[ADR-0092](adr/0092-twin-live-foals-and-foal-slots.md)）。 | 輸入馬・移行取り込み・旧経路で直接登録した既存馬は持たない（[ADR-0099](adr/0099-retire-direct-studbook-registration.md)） |
 | FoalPosition | 登録枠の位置 | （enum） | `PRIMARY`（様式第14号表「産駒あり」の産駒）／`TWIN`（裏「双子の繁殖成績」のもう一頭）。 | jMolecules 非付与のためカタログには出ない |
 
 #### 繁殖（breeding サブドメイン）
@@ -183,7 +183,7 @@ graph LR
   Covering -->|stallionId| BloodHorse
   BreedingResult -->|covering| Covering
   BloodHorse -->|sireId / damId| BloodHorse
-  LiveFoal["FoalingOutcome.LiveFoal"] -.->|registerInStudBook| BloodHorse
+  LiveFoal["FoalingOutcome.LiveFoal"] -.->|registerFoal / registerBroughtInFoal| BloodHorse
 ```
 
 ---

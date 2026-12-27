@@ -22,13 +22,9 @@ import com.example.api.application.studbook.horse.RegisterFoalUseCaseError
 import com.example.api.application.studbook.horse.RegisterImportedHorseCommand
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCase
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCaseError
-import com.example.api.application.studbook.horse.RegisterInStudBookCommand
-import com.example.api.application.studbook.horse.RegisterInStudBookUseCase
-import com.example.api.application.studbook.horse.RegisterInStudBookUseCaseError
 import com.example.api.application.studbook.horse.RegisteredBloodHorse
 import com.example.api.config.ClockConfiguration
 import com.example.api.controller.ActorArgumentResolver
-import com.example.api.controller.horse.request.RegisterBloodHorseRequest
 import com.example.api.controller.horse.request.RegisterBroughtInFoalRequest
 import com.example.api.controller.horse.request.RegisterCarriedOverHorseRequest
 import com.example.api.controller.horse.request.RegisterFoalRequest
@@ -80,7 +76,6 @@ import tools.jackson.databind.json.JsonMapper
 @Import(ClockConfiguration::class)
 @TestConstructor(autowireMode = AutowireMode.ALL)
 class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper) {
-    @MockkBean private lateinit var registerInStudBook: RegisterInStudBookUseCase
     @MockkBean private lateinit var registerImportedHorse: RegisterImportedHorseUseCase
     @MockkBean private lateinit var nameHorse: NameHorseUseCase
     @MockkBean private lateinit var registerCarriedOverHorse: RegisterCarriedOverHorseUseCase
@@ -111,28 +106,6 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
     }
 
     private val tester = MockMvcTester.create(mockMvc)
-
-    /**
-     * デシリアライズに通る正しいリクエストボディ。ユースケースはモックのため中身の整合は問われない。
-     *
-     * 手書き JSON リテラルではなく [RegisterBloodHorseRequest] を実アプリと同じ [jsonMapper] でシリアライズして組み立てる。 DTO
-     * のフィールドが変わればボディも追従し、契約とテストの二重管理を避ける。`sireId` は SireNotFound ケースの アサーションと揃えてある。
-     */
-    private val validBody =
-        jsonMapper.writeValueAsString(
-            RegisterBloodHorseRequest(
-                sireId = UUID.fromString("11111111-1111-1111-1111-111111111111"),
-                damId = UUID.fromString("22222222-2222-2222-2222-222222222222"),
-                sex = SexDto.MALE,
-                coatColor = CoatColorDto.BAY,
-                breedType = BreedTypeDto.THOROUGHBRED,
-                dateOfBirth = LocalDate.of(2023, 3, 15),
-                breeder = "ノーザンファーム",
-                microchipNumber = "392140000000001",
-                dnaParentage = DnaParentageResultDto.CONSISTENT,
-                registrationNumber = "2023104567",
-            ),
-        )
 
     @Nested
     inner class ListCase {
@@ -184,258 +157,6 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .extractingPath("$")
                 .asArray()
                 .isEmpty()
-        }
-    }
-
-    @Nested
-    inner class SuccessCase {
-        @Test
-        fun `正常な入力で 201 Created と内国産の出自を持つ登録結果が返ること`() {
-            val saved =
-                RegisteredBloodHorse(
-                    BloodHorseFixture.domesticBloodHorse(),
-                    BloodHorseFixture.inspection(),
-                )
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns Ok(saved)
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.CREATED)
-                .bodyJson()
-                .extractingPath("$.origin.type")
-                .isEqualTo("DOMESTIC")
-        }
-    }
-
-    @Nested
-    inner class FailureCase {
-        @Test
-        fun `InvalidMicrochipNumber で 400 と problem+json が返ること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns Err(RegisterInStudBookUseCaseError.InvalidMicrochipNumber)
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.BAD_REQUEST)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("invalid-microchip-number")
-        }
-
-        @Test
-        fun `RegistrationNumberAlreadyTaken で 409 と registrationNumber 付きの problem+json が返ること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(RegisterInStudBookUseCaseError.RegistrationNumberAlreadyTaken("2023104567"))
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.CONFLICT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.registrationNumber")
-                .isEqualTo("2023104567")
-        }
-
-        @Test
-        fun `SireNotFound で 422 と sireId 付きの problem+json が返ること`() {
-            val sireId = UUID.fromString("11111111-1111-1111-1111-111111111111")
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns Err(RegisterInStudBookUseCaseError.SireNotFound(sireId))
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.sireId")
-                .isEqualTo(sireId.toString())
-        }
-
-        @Test
-        fun `前提条件違反（SireNotMale）が 422 と problem+json に変換されること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(
-                    RegisterInStudBookUseCaseError.PreconditionViolated(
-                        RegisterInStudBookError.SireNotMale,
-                    ),
-                )
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("sire-not-male")
-        }
-
-        @Test
-        fun `DamNotFound で 422 と damId 付きの problem+json が返ること`() {
-            val damId = UUID.fromString("22222222-2222-2222-2222-222222222222")
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns Err(RegisterInStudBookUseCaseError.DamNotFound(damId))
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.damId")
-                .isEqualTo(damId.toString())
-        }
-
-        @Test
-        fun `前提条件違反（DamNotFemale）が 422 と problem+json に変換されること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(
-                    RegisterInStudBookUseCaseError.PreconditionViolated(
-                        RegisterInStudBookError.DamNotFemale,
-                    ),
-                )
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("dam-not-female")
-        }
-
-        @Test
-        fun `前提条件違反（ParentageNotConfirmed）が 422 と problem+json に変換されること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(
-                    RegisterInStudBookUseCaseError.PreconditionViolated(
-                        RegisterInStudBookError.ParentageNotConfirmed,
-                    ),
-                )
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("parentage-not-confirmed")
-        }
-
-        @Test
-        fun `前提条件違反（BreedMismatch）が 422 と problem+json に変換されること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(
-                    RegisterInStudBookUseCaseError.PreconditionViolated(
-                        RegisterInStudBookError.BreedMismatch,
-                    ),
-                )
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("breed-mismatch")
-        }
-
-        @Test
-        fun `前提条件違反（GrayFoalFromNonGrayParents）が 422 と problem+json に変換されること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(
-                    RegisterInStudBookUseCaseError.PreconditionViolated(
-                        RegisterInStudBookError.GrayFoalFromNonGrayParents,
-                    ),
-                )
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("gray-foal-from-non-gray-parents")
-        }
-
-        @Test
-        fun `前提条件違反（NonChestnutFoalFromChestnutParents）が 422 と problem+json に変換されること`() {
-            every {
-                registerInStudBook(any<Actor>(), any<Command<RegisterInStudBookCommand>>())
-            } returns
-                Err(
-                    RegisterInStudBookUseCaseError.PreconditionViolated(
-                        RegisterInStudBookError.NonChestnutFoalFromChestnutParents,
-                    ),
-                )
-
-            tester
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(validBody)
-                .assertThat()
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .bodyJson()
-                .extractingPath("$.errorCode")
-                .isEqualTo("non-chestnut-foal-from-chestnut-parents")
         }
     }
 
@@ -863,16 +584,44 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .isEqualTo(2)
         }
 
-        @Test
-        fun `親子判定の不一致は直接の血統登録と同じ 422 を返す`() {
+        private fun expectRegistrationFailure(error: RegisterInStudBookError, code: String) {
             expectProblem(
                 RegisterFoalUseCaseError.PreconditionViolated(
-                    RegisterFoalError.RegistrationFailed(
-                        RegisterInStudBookError.ParentageNotConfirmed,
-                    ),
+                    RegisterFoalError.RegistrationFailed(error),
                 ),
                 HttpStatus.UNPROCESSABLE_CONTENT,
+                code,
+            )
+        }
+
+        @Test
+        fun `父母の性別が不正な場合はそれぞれの理由で 422 を返す`() {
+            expectRegistrationFailure(RegisterInStudBookError.SireNotMale, "sire-not-male")
+            expectRegistrationFailure(RegisterInStudBookError.DamNotFemale, "dam-not-female")
+        }
+
+        @Test
+        fun `親子判定の不一致は 422 を返す`() {
+            expectRegistrationFailure(
+                RegisterInStudBookError.ParentageNotConfirmed,
                 "parentage-not-confirmed",
+            )
+        }
+
+        @Test
+        fun `品種の不一致は 422 を返す`() {
+            expectRegistrationFailure(RegisterInStudBookError.BreedMismatch, "breed-mismatch")
+        }
+
+        @Test
+        fun `毛色の矛盾はそれぞれの理由で 422 を返す`() {
+            expectRegistrationFailure(
+                RegisterInStudBookError.GrayFoalFromNonGrayParents,
+                "gray-foal-from-non-gray-parents",
+            )
+            expectRegistrationFailure(
+                RegisterInStudBookError.NonChestnutFoalFromChestnutParents,
+                "non-chestnut-foal-from-chestnut-parents",
             )
         }
     }

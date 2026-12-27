@@ -313,7 +313,7 @@ class RegisterFoalUseCaseTest {
 
         @Test
         fun `委譲先の前提条件違反は PreconditionViolated(RegistrationFailed) に wrap される`() {
-            // 父が雌のため registerInStudBook が SireNotMale を返す
+            // 父が雌のため BloodHorse.create が SireNotMale を返す
             val w = Wiring()
             val female = BloodHorseFixture.bloodHorse(sex = Sex.FEMALE)
             every { w.bloodHorseRepository.findById(worldId, w.sire.id) } returns female

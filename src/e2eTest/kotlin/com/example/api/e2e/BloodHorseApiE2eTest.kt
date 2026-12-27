@@ -23,9 +23,6 @@ import org.springframework.test.web.servlet.client.RestTestClient
  *
  * `/api` 配下は認証必須（ADR-0064）なので、各リクエストに Bearer トークンを載せる。`JwtDecoder` は [TestJwtDecoderConfiguration]
  * の HS256 実装に差し替え、実 JWKS を引かずに認証フィルタを本物のまま通す。
- *
- * 内国産馬の血統登録は父母が登録済みであることを要求するため、往復シナリオでは父母不明の輸入馬を登録する カスタムメソッド `:registerImported` で父母を 2 頭 seed
- * してから産駒を血統登録する。父母も通常の血統登録で 作ろうとすると更にその父母が要る無限後退になるため、輸入馬を系統の起点に使う。
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
@@ -84,74 +81,35 @@ class BloodHorseApiE2eTest(val restTestClient: RestTestClient) : PostgresContain
     }
 
     @Test
-    fun `血統登録した軽種馬を ID で照会できる（write→read 往復）`() {
-        // 父母を輸入馬として seed する（内国産の血統登録は父母の存在を前提とするため）。
+    fun `登録済みの父母と生年月日を指定しても繁殖成績を経ない直接登録は 405 になる`() {
+        // 廃止前の入力契約を満たす申請で、直接登録経路が復活していないことを確かめる。
         val sireId = registerImportedHorse(sex = "MALE", registrationNumber = "E2E-SIRE-001")
         val damId = registerImportedHorse(sex = "FEMALE", registrationNumber = "E2E-DAM-001")
 
-        // 産駒を血統登録する（書き込み）。実 DB へ INSERT され、201 でリソース表現が返る。
-        val createdBody =
-            restTestClient
-                .post()
-                .uri("/api/worlds/{worldId}/bloodHorses", worldId)
-                .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(
-                    mapOf(
-                        "sireId" to sireId,
-                        "damId" to damId,
-                        "sex" to "MALE",
-                        "coatColor" to "BAY",
-                        "breedType" to "THOROUGHBRED",
-                        "dateOfBirth" to "2024-04-10",
-                        "breeder" to "ノーザンファーム",
-                        "microchipNumber" to "392140000000456",
-                        "dnaParentage" to "CONSISTENT",
-                        "registrationNumber" to "E2E-FOAL-001",
-                    ),
-                )
-                .exchange()
-                .expectStatus()
-                .isCreated
-                .expectBody()
-                .jsonPath("$.id")
-                .isNotEmpty
-                .returnResult()
-                .responseBody
-        val foalId = JsonPath.read<String>(String(createdBody!!), "$.id")
-
-        // 照会（実 DB から別リクエストで読み戻す）。一覧のサマリではなく完全表現が返ることまで見る。
         restTestClient
-            .get()
-            .uri("/api/worlds/{worldId}/bloodHorses/{id}", worldId, foalId)
+            .post()
+            .uri("/api/worlds/{worldId}/bloodHorses", worldId)
             .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(
+                mapOf(
+                    "sireId" to sireId,
+                    "damId" to damId,
+                    "sex" to "MALE",
+                    "coatColor" to "BAY",
+                    "breedType" to "THOROUGHBRED",
+                    "dateOfBirth" to "2024-04-10",
+                    "breeder" to "ノーザンファーム",
+                    "microchipNumber" to "392140000000456",
+                    "dnaParentage" to "CONSISTENT",
+                    "registrationNumber" to "E2E-FOAL-001",
+                ),
+            )
             .exchange()
             .expectStatus()
-            .isOk
-            .expectBody()
-            .jsonPath("$.id")
-            .isEqualTo(foalId)
-            .jsonPath("$.registrationNumber")
-            .isEqualTo("E2E-FOAL-001")
-            .jsonPath("$.breeder")
-            .isEqualTo("ノーザンファーム")
-            // マイクロチップ番号は審査テーブルから JOIN で引く列。読み取り経路の JOIN が効いていること。
-            .jsonPath("$.microchipNumber")
-            .isEqualTo("392140000000456")
-            // 出自の discriminated union が実 HTTP でも壊れずに往復すること。
-            .jsonPath("$.origin.type")
-            .isEqualTo("DOMESTIC")
-            .jsonPath("$.origin.sireId")
-            .isEqualTo(sireId)
-            .jsonPath("$.origin.damId")
-            .isEqualTo(damId)
-            // 血統登録の直後は未命名。Jackson は default-property-inclusion 未設定（= ALWAYS）なので
-            // name は省略されず null として出力される。null と空文字の双方を許す isEmpty で受ける。
-            .jsonPath("$.name")
-            .isEmpty
+            .isEqualTo(405)
     }
 
-    /** 父母不明の輸入馬を血統登録し、その ID を返す（内国産馬の血統登録に要る父母の seed 用）。 */
     private fun registerImportedHorse(sex: String, registrationNumber: String): String {
         val body =
             restTestClient
