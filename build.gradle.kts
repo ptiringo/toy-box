@@ -405,6 +405,10 @@ tasks.register<Test>("replay") {
     group = "verification"
     testClassesDirs = sourceSets["replay"].output.classesDirs
     classpath = sourceSets["replay"].runtimeClasspath
+    // キャッシュから復元するときも突合レポートを現在の出力先に揃える。
+    val report = layout.buildDirectory.file("reports/replay/reconciliation.md").get().asFile
+    outputs.file(report)
+    systemProperty("replay.reportFile", report.absolutePath)
     shouldRunAfter(tasks.named("test"))
 }
 
@@ -530,6 +534,6 @@ tasks.register<Exec>("lintOpenApiDocs") {
         "warn",
         "--details",
         "--no-banner",
-        "build/openapi.json",
+        openApi.outputDir.file(openApi.outputFileName).get().asFile,
     )
 }

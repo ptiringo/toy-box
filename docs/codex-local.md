@@ -30,6 +30,21 @@ TOY_BOX_STOP_STATE_DIR=.gradle/toy-box-hooks mise exec -- .claude/hooks/stop-ter
 
 Kotlin の型や参照エラーを編集途中で確かめるには `mise exec java -- ./gradlew :compileKotlin :compileTestKotlin` を使う。本番コードとテストのファイル・行番号が診断に出る。IDE での定義ジャンプや補完には、プロジェクトが mise で供給する JetBrains Kotlin LSP（`kotlin-lsp --stdio`）を使える。
 
+### macOS の Codex での Gradle 出力先
+
+ワークスペース内のシークレットを再帰的に保護すると、macOS のサンドボックスでは空のディレクトリの削除も拒否されることがある（[上流の報告](https://github.com/openai/codex/issues/61761)）。Kotlin の再コンパイルやテスト結果の更新時にこの制限に触れるため、[Gradle の設定](../settings.gradle.kts) で macOS の Codex から実行するときだけ出力先を JVM の一時領域に切り替える。
+
+手動実行と Lefthook は `CODEX_SANDBOX=seatbelt`、Stop フックは [.codex/hooks.json](../.codex/hooks.json) が渡す `TOY_BOX_STOP_STATE_DIR` で判別する。通常のターミナルと CI（`CI` 設定時）では従来どおりリポジトリ内の `build/` と `detekt-rules/build/` を使う。
+
+Codex 内でも `./gradlew check` などの実行方法は同じ。出力先は worktree の絶対パスごとに分かれる。成果物を探すときは実行した環境で次のコマンドを使う。
+
+```bash
+./gradlew -q :properties --property buildDir
+./gradlew -q :detekt-rules:properties --property buildDir
+```
+
+テスト結果や Kover のレポート、`openapi.json`、`reports/replay/reconciliation.md` は表示されたルートプロジェクトの出力先から辿る。片付けるときは同じ環境で `./gradlew clean` を実行する。一時領域は OS が削除することがあるため、残したいレポートは別途保存する。
+
 ## MCP とスキル
 
 新規セッションの `/mcp` で Context7 と Terraform が表示されることを確認する。ライブラリ検索と provider 検索をそれぞれ試す。サーバーの版や接続先を変えるときは [Claude 用の定義](../.mcp.json) と [Codex 用の定義](../.codex/config.toml) を合わせる。Terraform MCP は Docker でレジストリを参照する。HCP の run を見る手順は下記を使う。
