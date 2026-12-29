@@ -54,6 +54,20 @@
 | FoalSlot | 登録枠 | 値オブジェクト | 産駒が生まれた繁殖成績（`BreedingResultId`）と、その中での枠（`FoalPosition`）。`BloodHorse.bredFrom` として持ち、1 つの繁殖成績から登録できる頭数を数える（[ADR-0092](adr/0092-twin-live-foals-and-foal-slots.md)）。 | 輸入馬・移行取り込み・旧経路で直接登録した既存馬は持たない（[ADR-0099](adr/0099-retire-direct-studbook-registration.md)） |
 | FoalPosition | 登録枠の位置 | （enum） | `PRIMARY`（様式第14号表「産駒あり」の産駒）／`TWIN`（裏「双子の繁殖成績」のもう一頭）。 | jMolecules 非付与のためカタログには出ない |
 
+#### 登録申込み（registration サブドメイン）
+
+| 用語（英） | 和名 | 種別 | 定義 | 別名・禁止語 |
+| --- | --- | --- | --- | --- |
+| FoalRegistrationApplication | 産駒の血統登録申込み | 集約ルート | 国内種付・持込馬の申込者、申込日、対象の繁殖成績と産駒の申告内容、拒否に関する判断を保持する。再申込みは別の `RegistrationApplicationId` を持つ。 | 申込みと登録成立は別の時点 |
+| PartyId | 当事者ID | 値オブジェクト | 所有者として届け出た個人・法人を識別する。報告義務を負った者と申込時の産駒の所有者を照合する。 | 代理人や操作プレイヤーのIDで代用しない |
+| BreedingReportViolation | 繁殖成績報告義務違反の認定 | 値オブジェクト | 対象の年次成績、報告義務者、違反の区分、認定日と理由。5月末の期限違反と、成績確定後の報告の遅滞を区別する。 | `reportSubmittedLate` だけでは認定しない |
+| RefusalReview | 登録拒否事由の審査 | 値オブジェクト | 判断日までに認定された申込者本人の違反を、対象馬を問わず照合する。未判断、非該当、裁量判断済みを区別する。 | 非該当でも通常の登録審査は残る |
+| RefusalDecision | 登録拒否の裁量判断 | 値オブジェクト | 該当事由がある申込みを拒否するか、今回は拒否しないかの判断。どちらにも理由（`ReviewReason`）を付す。 | 登録成立後の取消しとは区別する |
+
+[登録規程第29条（p.8）](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=8) の第1項は同じ馬の再申込み、
+第2・3項は該当者による申込みを対象とする。現段階では第2項のうち
+[第25条（p.7）](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=7) の種雌馬の報告義務違反を扱う。
+
 #### 繁殖（breeding サブドメイン）
 
 | 用語（英） | 和名 | 種別 | 定義 | 別名・禁止語 |
@@ -258,6 +272,7 @@ graph LR
 | BreedingRegistration | 集約ルート | domain.studbook.model.breeding |
 | BreedingResult | 集約ルート | domain.studbook.model.breeding |
 | CoveringReport | 集約ルート | domain.studbook.model.breeding |
+| FoalRegistrationApplication | 集約ルート | domain.studbook.model.registration |
 | HorseInspection | 集約ルート | domain.studbook.model.inspection |
 | BloodHorseId | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | BreedType | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
@@ -266,6 +281,7 @@ graph LR
 | BreedingRegistrationId | 値オブジェクト | domain.studbook.model.breeding |
 | BreedingRegistrationNumber | 値オブジェクト | domain.studbook.model.breeding |
 | BreedingReportDeadline | 値オブジェクト | domain.studbook.model.breeding |
+| BreedingReportViolation | 値オブジェクト | domain.studbook.model.registration |
 | BreedingResultId | 値オブジェクト | domain.studbook.model.breeding |
 | BreedingRetirement | 値オブジェクト | domain.studbook.model.breeding |
 | CarriedOverHorseEntry | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
@@ -309,7 +325,10 @@ graph LR
 | ParentageDetermination.ByDna | 値オブジェクト | domain.studbook.model.inspection |
 | ParentageDetermination.ByOverseasInstitution | 値オブジェクト | domain.studbook.model.inspection |
 | ParentageDetermination.NotApplicable | 値オブジェクト | domain.studbook.model.inspection |
+| PartyId | 値オブジェクト | domain.studbook.model.registration |
 | PedigreeRegistrationNumber | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
+| RegistrationApplicationId | 値オブジェクト | domain.studbook.model.registration |
+| ReviewReason | 値オブジェクト | domain.studbook.model.registration |
 | StudBookEntry | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | StudCertificate | 値オブジェクト | domain.studbook.model.breeding |
 | StudCertificateNumber | 値オブジェクト | domain.studbook.model.breeding |
