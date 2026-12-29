@@ -179,9 +179,7 @@ class BreedingReplayTest(private val engine: ReplayEngine) : PostgresContainerSu
         assert(report.contains("### 合成した項目"))
         // 合成の理由が 1 頭も書かれていないなら、2 層スキーマが機能していない。
         assert(outcomes.all { it.synthesizedNotes.isNotEmpty() })
-        ReconciliationReport.write(
-            outcomes,
-            Path.of("build", "reports", "replay", "reconciliation.md"),
-        )
+        val path = System.getProperty("replay.reportFile", "build/reports/replay/reconciliation.md")
+        ReconciliationReport.write(outcomes, Path.of(path))
     }
 }
