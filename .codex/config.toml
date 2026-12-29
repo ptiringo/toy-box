@@ -13,6 +13,8 @@ extends = ":workspace"
 "**/.env.*.local" = "deny"
 
 [shell_environment_policy.set]
+# macOS で作業ツリー内のディレクトリ削除が制限されるため、Gradle の一時出力を有効にする。
+ORG_GRADLE_PROJECT_useTemporaryBuildDir = "true"
 CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT = "local-readonly@ptiringo-toy-box.iam.gserviceaccount.com"
 GOOGLE_IMPERSONATE_SERVICE_ACCOUNT = "local-readonly@ptiringo-toy-box.iam.gserviceaccount.com"
 

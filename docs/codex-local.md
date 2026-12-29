@@ -22,7 +22,7 @@ patch とシェルでの編集後に EditorConfig、dprint、Terraform fmt、wor
 
 ```bash
 mise exec -- python3 scripts/codex-post-edit.py
-TOY_BOX_STOP_STATE_DIR=.gradle/toy-box-hooks mise exec -- .claude/hooks/stop-kotlin-quality.sh
+ORG_GRADLE_PROJECT_useTemporaryBuildDir=true TOY_BOX_STOP_STATE_DIR=.gradle/toy-box-hooks mise exec -- .claude/hooks/stop-kotlin-quality.sh
 TOY_BOX_STOP_STATE_DIR=.gradle/toy-box-hooks mise exec -- .claude/hooks/stop-terraform-validate.sh
 ```
 
@@ -32,9 +32,11 @@ Kotlin の型や参照エラーを編集途中で確かめるには `mise exec j
 
 ### macOS の Codex での Gradle 出力先
 
-ワークスペース内のシークレットを再帰的に保護すると、macOS のサンドボックスでは空のディレクトリの削除も拒否されることがある（[上流の報告](https://github.com/openai/codex/issues/61761)）。Kotlin の再コンパイルやテスト結果の更新時にこの制限に触れるため、[Gradle の設定](../settings.gradle.kts) で macOS の Codex から実行するときだけ出力先を JVM の一時領域に切り替える。
+ワークスペース内のシークレットを再帰的に保護すると、macOS のサンドボックスでは空のディレクトリの削除も拒否されることがある（[上流の報告](https://github.com/openai/codex/issues/61761)）。Kotlin の再コンパイルやテスト結果の更新時にこの制限に触れるため、Codex では Gradle のプロジェクトプロパティ `useTemporaryBuildDir` を有効にして JVM の一時領域に出力する。
 
-手動実行と Lefthook は `CODEX_SANDBOX=seatbelt`、Stop フックは [.codex/hooks.json](../.codex/hooks.json) が渡す `TOY_BOX_STOP_STATE_DIR` で判別する。通常のターミナルと CI（`CI` 設定時）では従来どおりリポジトリ内の `build/` と `detekt-rules/build/` を使う。
+手動実行と Lefthook には [.codex/config.toml](../.codex/config.toml) の `shell_environment_policy.set` から `ORG_GRADLE_PROJECT_useTemporaryBuildDir=true` を渡す。Stop フックにはシェルの設定が引き継がれない場合があるため、[.codex/hooks.json](../.codex/hooks.json) の Kotlin 検査にも同じ値を指定する。
+
+[Gradle の設定](../settings.gradle.kts) は macOS で `CI` が未設定かつプロパティが `true` のときだけ一時領域を使う。通常のターミナルでは `./gradlew check -PuseTemporaryBuildDir=true` で同じ動作を試せる。既定の出力先と CI の出力先はリポジトリ内の `build/` と `detekt-rules/build/` のまま。
 
 Codex 内でも `./gradlew check` などの実行方法は同じ。出力先は worktree の絶対パスごとに分かれる。成果物を探すときは実行した環境で次のコマンドを使う。
 

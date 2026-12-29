@@ -14,14 +14,12 @@ rootProject.name = "api"
 // 本体 build の detektPlugins に組み込んで使う。
 include(":detekt-rules")
 
-// macOS の Codex ではシークレット保護により、空でも作業ツリー内のディレクトリを削除できない。
-// Stop フックには CODEX_SANDBOX が渡らないため、.codex/hooks.json が指定する状態保存先で識別する。
-val codexOnMac =
-    System.getProperty("os.name") == "Mac OS X" &&
-        (providers.environmentVariable("CODEX_SANDBOX").orNull == "seatbelt" ||
-            providers.environmentVariable("TOY_BOX_STOP_STATE_DIR").isPresent)
-
-if (codexOnMac && !providers.environmentVariable("CI").isPresent) {
+// 作業ツリー内のディレクトリ削除に制限がある macOS のローカル環境向けに一時出力を提供する。
+if (
+    providers.gradleProperty("useTemporaryBuildDir").orNull == "true" &&
+        System.getProperty("os.name") == "Mac OS X" &&
+        !providers.environmentVariable("CI").isPresent
+) {
     // プラグインが出力先を参照する前に、worktree ごとに独立した一時領域へ切り替える（#1179）。
     gradle.lifecycle.beforeProject {
         val checkout = UUID.nameUUIDFromBytes(rootDir.absolutePath.toByteArray())
