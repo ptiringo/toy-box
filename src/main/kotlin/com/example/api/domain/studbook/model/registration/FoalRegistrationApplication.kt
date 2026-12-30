@@ -2,8 +2,12 @@ package com.example.api.domain.studbook.model.registration
 
 import com.example.api.domain.shared.Entity
 import com.example.api.domain.shared.generateId
+import com.example.api.domain.studbook.model.breeding.BreedingRegistration
+import com.example.api.domain.studbook.model.breeding.BreedingResult
 import com.example.api.domain.studbook.model.breeding.BreedingResultId
-import com.example.api.domain.studbook.model.horse.bloodhorse.FoalIdentity
+import com.example.api.domain.studbook.model.breeding.FoalingOutcome
+import com.example.api.domain.studbook.model.horse.bloodhorse.StudBookEntry
+import com.example.api.domain.studbook.model.ownership.HorseOwnershipHistory
 import com.example.api.domain.studbook.model.party.PartyId
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -15,6 +19,23 @@ import org.jmolecules.ddd.annotation.Identity
 import org.jmolecules.ddd.annotation.ValueObject
 
 @ValueObject @JvmInline value class RegistrationApplicationId(val value: UUID)
+
+/** 様式第4号の申込内容。代理申込みでは様式第15号で委任を確認した代理人を別に記録する。 */
+@ValueObject
+data class FoalRegistrationForm(
+    val ownerId: PartyId,
+    val appliedOn: LocalDate,
+    val foal: StudBookEntry,
+    val agentId: PartyId? = null,
+)
+
+sealed interface ApplyForRegistrationError {
+    data object BroodmareMismatch : ApplyForRegistrationError
+
+    data object NoMatchingFoal : ApplyForRegistrationError
+
+    data object BeforeBirth : ApplyForRegistrationError
+}
 
 /** 登録規程第29条第2項に該当する申込みについての裁量判断。 */
 sealed interface RefusalDecision {
@@ -56,12 +77,17 @@ sealed interface ReviewApplicationError {
 class FoalRegistrationApplication
 private constructor(
     @field:Identity override val id: RegistrationApplicationId,
-    val applicantId: PartyId,
-    val appliedOn: LocalDate,
+    val form: FoalRegistrationForm,
     val breedingResultId: BreedingResultId,
-    val foal: FoalIdentity,
+    val damOwnerAtBirthId: PartyId?,
     val review: RefusalReview,
 ) : Entity<RegistrationApplicationId>() {
+    val applicantId: PartyId
+        get() = form.ownerId
+
+    val appliedOn: LocalDate
+        get() = form.appliedOn
+
     /**
      * 今回照合する認定がなければ [violation] は null。対象馬にかかわらず申込者本人の認定を照合する。 該当する場合だけ [decision]
      * が必要で、拒否も判断が成立した結果として返す。
@@ -86,22 +112,36 @@ private constructor(
     }
 
     private fun withReview(result: RefusalReview) =
-        FoalRegistrationApplication(id, applicantId, appliedOn, breedingResultId, foal, result)
+        FoalRegistrationApplication(id, form, breedingResultId, damOwnerAtBirthId, result)
 
     companion object {
+        /** 申告された生年月日を分娩結果と照合する。出生時の母馬所有者が不明でも申込者は特定できる。 */
         fun applyForRegistration(
-            applicantId: PartyId,
-            appliedOn: LocalDate,
-            breedingResultId: BreedingResultId,
-            foal: FoalIdentity,
-        ): FoalRegistrationApplication =
-            FoalRegistrationApplication(
-                RegistrationApplicationId(generateId()),
-                applicantId,
-                appliedOn,
-                breedingResultId,
-                foal,
-                RefusalReview.Pending,
-            )
+            form: FoalRegistrationForm,
+            result: BreedingResult,
+            broodmare: BreedingRegistration,
+            history: HorseOwnershipHistory,
+        ): Result<FoalRegistrationApplication, ApplyForRegistrationError> {
+            val birth = form.foal.dateOfBirth.value
+            val outcome = result.outcome as? FoalingOutcome.LiveFoal
+            return when {
+                !broodmare.matchesBroodmare(result, history) ->
+                    Err(ApplyForRegistrationError.BroodmareMismatch)
+                outcome == null ||
+                    (birth != outcome.foalingDate && birth != outcome.twin?.foalingDate) ->
+                    Err(ApplyForRegistrationError.NoMatchingFoal)
+                form.appliedOn < birth -> Err(ApplyForRegistrationError.BeforeBirth)
+                else ->
+                    Ok(
+                        FoalRegistrationApplication(
+                            RegistrationApplicationId(generateId()),
+                            form,
+                            result.id,
+                            history.reportedBy(form.appliedOn).ownerOn(birth),
+                            RefusalReview.Pending,
+                        ),
+                    )
+            }
+        }
     }
 }
