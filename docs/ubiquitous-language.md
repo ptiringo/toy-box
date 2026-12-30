@@ -66,16 +66,27 @@
 [異動報告書](https://www.jairs.jp/contents/pdf/tennyutodoke.pdf) の異動年月日と届出日を分けて記録する。
 モデルでは、判明している記録のうち指定日以前で最後に所有を開始した者をその日の所有者とする。
 最初の記録より前は不明。同じ開始日に異なる記録があれば照合を求める。
-この履歴だけでは、所有者の異動をまたぐ繁殖成績報告の義務者は決めない（#1175）。
+`reportedBy` で基準日までに届出のあった履歴に絞れる。申込時・違反認定時に記録した当事者は、後日の届出で書き換えない。
 
 #### 登録申込み（registration サブドメイン）
 
 | 用語（英） | 和名 | 種別 | 定義 | 別名・禁止語 |
 | --- | --- | --- | --- | --- |
-| FoalRegistrationApplication | 産駒の血統登録申込み | 集約ルート | 国内種付・持込馬の申込者、申込日、対象の繁殖成績と産駒の申告内容、拒否に関する判断を保持する。再申込みは別の `RegistrationApplicationId` を持つ。 | 申込みと登録成立は別の時点 |
+| FoalRegistrationForm | 産駒の血統登録申込書 | 値オブジェクト | 申込時の産駒の所有者、申込日、産駒の申告内容。代理申込みでは委任を確認した代理人も別に記録する。 | 申込者は所有者本人 |
+| FoalRegistrationApplication | 産駒の血統登録申込み | 集約ルート | 国内種付・持込馬の申込書、対象の繁殖成績、出生時の母馬所有者、拒否に関する判断を保持する。再申込みは別の `RegistrationApplicationId` を持つ。 | 申込みと登録成立は別の時点 |
+| ReportingObligor | 繁殖成績報告義務者の特定結果 | 値オブジェクト（sealed） | 種雌馬の年次成績について特定した当事者、または未確定の理由（母馬の不一致・履歴不足・所有者変更）。 | 未確定なら違反認定を保留する |
 | BreedingReportViolation | 繁殖成績報告義務違反の認定 | 値オブジェクト | 対象の年次成績、報告義務者、違反の区分、認定日と理由。5月末の期限違反と、成績確定後の報告の遅滞を区別する。 | `reportSubmittedLate` だけでは認定しない |
 | RefusalReview | 登録拒否事由の審査 | 値オブジェクト | 判断日までに認定された申込者本人の違反を、対象馬を問わず照合する。未判断、非該当、裁量判断済みを区別する。 | 非該当でも通常の登録審査は残る |
 | RefusalDecision | 登録拒否の裁量判断 | 値オブジェクト | 該当事由がある申込みを拒否するか、今回は拒否しないかの判断。どちらにも理由（`ReviewReason`）を付す。 | 登録成立後の取消しとは区別する |
+
+[登録規程第4条・第8条（pp.1–3）](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=1) に従い、
+[様式第4号（p.20）](https://www.jairs.jp/contents/pdf/tourokukiteijisshikijyun.pdf#page=20) の所有者欄から申込者を特定する。
+[様式第15号（p.41）](https://www.jairs.jp/contents/pdf/tourokukiteijisshikijyun.pdf#page=41) の代理人や操作プレイヤーを申込者と取り違えない。
+出生時の母馬所有者は申込日までの届出を使い、申告された生年月日と分娩日を照合して産駒ごとに特定する。履歴がなければ不明とする。
+
+[第24条・第25条（pp.6–7）](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=6) には、母馬の異動時にその年の繁殖成績報告を新旧どちらの所有者が負うか明記されていない。
+このため、モデルでは種付日（種付せずの場合は繁殖年の年初）から提出日（未提出なら判断日）まで同一の所有者を確認できた場合に限り、その者を義務者とする。
+これは義務者を推定しすぎないための照合範囲であり、規程上の義務の発生日を定めるものではない。途中で譲渡して買い戻した場合も個別確認が必要になる。
 
 [登録規程第29条（p.8）](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=8) の第1項は同じ馬の再申込み、
 第2・3項は該当者による申込みを対象とする。現段階では第2項のうち
@@ -309,6 +320,7 @@ graph LR
 | DateOfBirth | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | DnaParentageResult | 値オブジェクト | domain.studbook.model.inspection |
 | FoalIdentity | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
+| FoalRegistrationForm | 値オブジェクト | domain.studbook.model.registration |
 | FoalSlot | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | FoalingOutcome.Abortion | 値オブジェクト | domain.studbook.model.breeding |
 | FoalingOutcome.LiveFoal | 値オブジェクト | domain.studbook.model.breeding |

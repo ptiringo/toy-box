@@ -1,10 +1,12 @@
 package com.example.api.domain.studbook.model.registration
 
 import com.example.api.domain.shared.createNonBlank
+import com.example.api.domain.studbook.model.breeding.BreedingRegistration
 import com.example.api.domain.studbook.model.breeding.BreedingReportDeadline
 import com.example.api.domain.studbook.model.breeding.BreedingResult
 import com.example.api.domain.studbook.model.breeding.BreedingResultId
 import com.example.api.domain.studbook.model.breeding.FoalingOutcome
+import com.example.api.domain.studbook.model.ownership.HorseOwnershipHistory
 import com.example.api.domain.studbook.model.party.PartyId
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -38,6 +40,8 @@ sealed interface RecognizeViolationError {
     data object SubmittedOnTime : RecognizeViolationError
 
     data object OutcomeNotConfirmed : RecognizeViolationError
+
+    data class UnresolvedObligor(val cause: ReportingObligor.Unresolved) : RecognizeViolationError
 }
 
 /**
@@ -59,11 +63,37 @@ private constructor(
         /** ただし書きの適用も検討した上で、違反と判断した場合に限り呼び出す。 */
         fun recognize(
             result: BreedingResult,
-            liablePartyId: PartyId,
+            broodmare: BreedingRegistration,
+            history: HorseOwnershipHistory,
             breach: BreedingReportBreach,
             recognizedOn: LocalDate,
             reason: ReviewReason,
         ): Result<BreedingReportViolation, RecognizeViolationError> {
+            val error = checkBreach(result, breach, recognizedOn)
+            if (error != null) return Err(error)
+
+            val obligor = ReportingObligor.resolve(result, broodmare, history, recognizedOn)
+            return when (obligor) {
+                is ReportingObligor.Unresolved ->
+                    Err(RecognizeViolationError.UnresolvedObligor(obligor))
+                is ReportingObligor.Identified ->
+                    Ok(
+                        BreedingReportViolation(
+                            result.id,
+                            obligor.partyId,
+                            breach,
+                            recognizedOn,
+                            reason,
+                        ),
+                    )
+            }
+        }
+
+        private fun checkBreach(
+            result: BreedingResult,
+            breach: BreedingReportBreach,
+            recognizedOn: LocalDate,
+        ): RecognizeViolationError? {
             val deadline = BreedingReportDeadline.of(result.breedingYear)
             val outcome = result.outcome
             // 双子は両方の分娩を終えるまで年次成績が確定しない。
@@ -72,24 +102,15 @@ private constructor(
                     maxOf(it.foalingDate, it.twin?.foalingDate ?: it.foalingDate)
                 }
             return when {
-                !deadline.isMissedBy(recognizedOn) -> Err(RecognizeViolationError.DeadlineNotPassed)
-                result.reportSubmittedLate == false -> Err(RecognizeViolationError.SubmittedOnTime)
+                !deadline.isMissedBy(recognizedOn) -> RecognizeViolationError.DeadlineNotPassed
+                result.reportSubmittedLate == false -> RecognizeViolationError.SubmittedOnTime
                 outcome == null || (lastFoaling != null && lastFoaling > recognizedOn) ->
-                    Err(RecognizeViolationError.OutcomeNotConfirmed)
+                    RecognizeViolationError.OutcomeNotConfirmed
                 breach == BreedingReportBreach.MISSED_DEADLINE &&
                     lastFoaling != null &&
                     deadline.isMissedBy(lastFoaling) ->
-                    Err(RecognizeViolationError.OutcomePendingAtDeadline)
-                else ->
-                    Ok(
-                        BreedingReportViolation(
-                            result.id,
-                            liablePartyId,
-                            breach,
-                            recognizedOn,
-                            reason,
-                        ),
-                    )
+                    RecognizeViolationError.OutcomePendingAtDeadline
+                else -> null
             }
         }
     }

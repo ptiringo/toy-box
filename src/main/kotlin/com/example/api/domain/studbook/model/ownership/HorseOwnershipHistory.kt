@@ -50,6 +50,10 @@ private constructor(
     /** 現在判明している履歴で、異動当日から新所有者を返す。最初の記録より前は不明。 */
     fun ownerOn(date: LocalDate): PartyId? = entries.lastOrNull { it.effectiveOn <= date }?.ownerId
 
+    /** 基準日までに届出のあった記録に絞る。異動日が過去でも、後日届いた記録は含めない。 */
+    fun reportedBy(date: LocalDate): HorseOwnershipHistory =
+        HorseOwnershipHistory(id, entries.filter { it.reportedOn <= date })
+
     /** 遅れて届いた記録も異動日に挿入する。日単位で順序を決められない異動は上書きしない。 */
     fun record(entry: OwnershipRecord): Result<HorseOwnershipHistory, ConflictingOwnership> {
         val existing = entries.firstOrNull { it.effectiveOn == entry.effectiveOn }
