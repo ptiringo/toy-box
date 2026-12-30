@@ -4,6 +4,7 @@ import com.example.api.domain.shared.Entity
 import com.example.api.domain.shared.generateId
 import com.example.api.domain.studbook.model.breeding.BreedingResultId
 import com.example.api.domain.studbook.model.horse.bloodhorse.FoalIdentity
+import com.example.api.domain.studbook.model.party.PartyId
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result

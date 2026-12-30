@@ -5,15 +5,12 @@ import com.example.api.domain.studbook.model.breeding.BreedingReportDeadline
 import com.example.api.domain.studbook.model.breeding.BreedingResult
 import com.example.api.domain.studbook.model.breeding.BreedingResultId
 import com.example.api.domain.studbook.model.breeding.FoalingOutcome
+import com.example.api.domain.studbook.model.party.PartyId
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
 import java.time.LocalDate
-import java.util.UUID
 import org.jmolecules.ddd.annotation.ValueObject
-
-/** 届出上の個人・法人。報告義務者と申込者を同じ識別子で照合する。操作アカウントとは別に扱う。 */
-@ValueObject @JvmInline value class PartyId(val value: UUID)
 
 data object BlankReviewReason
 
