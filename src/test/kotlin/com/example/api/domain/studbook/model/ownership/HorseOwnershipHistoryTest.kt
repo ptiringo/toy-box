@@ -7,6 +7,7 @@ import com.github.michaelbull.result.getError
 import com.github.michaelbull.result.unwrap
 import java.time.LocalDate
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 
 class HorseOwnershipHistoryTest {
     private val horseId = BloodHorseId(generateId())
@@ -17,6 +18,17 @@ class HorseOwnershipHistoryTest {
     private val empty = HorseOwnershipHistory.empty(horseId)
     private val initial = OwnershipRecord.create(firstOwner, start, start).unwrap()
     private val history = empty.record(initial).unwrap()
+
+    @Test
+    fun `復元時は開始日の重複や順序の崩れを見逃さない`() {
+        val sale = OwnershipRecord.create(buyer, transfer, transfer).unwrap()
+        assertThrows<IllegalArgumentException> {
+            HorseOwnershipHistory.reconstitute(horseId, listOf(initial, initial))
+        }
+        assertThrows<IllegalArgumentException> {
+            HorseOwnershipHistory.reconstitute(horseId, listOf(sale, initial))
+        }
+    }
 
     @Test
     fun `最初の記録より前の所有者は推定しない`() {

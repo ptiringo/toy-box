@@ -8,7 +8,7 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| id | uuid |  | false | [studbook.breeding_registration](studbook.breeding_registration.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) |  | 識別子（外部採番の UUIDv7） |
+| id | uuid |  | false | [studbook.breeding_registration](studbook.breeding_registration.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) [studbook.horse_ownership](studbook.horse_ownership.md) |  | 識別子（外部採番の UUIDv7） |
 | registration_number | varchar(255) |  | false |  |  | 登録番号 |
 | sex | varchar(16) |  | false |  |  | 性別（ドメイン enum 名） |
 | coat_color | varchar(32) |  | false |  |  | 毛色（ドメイン enum 名） |
@@ -23,7 +23,7 @@
 | origin_country | varchar(255) |  | true |  |  | 原産国（輸入のみ） |
 | landing_date | date |  | true |  |  | 輸入上陸日（輸入のみ） |
 | version | bigint |  | false |  |  | 楽観ロック用バージョン（新規判定の NULL はエンティティ側のみ。保存済み行は常に非 NULL） |
-| world_id | uuid |  | false | [studbook.breeding_registration](studbook.breeding_registration.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) | [iam.world](iam.world.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) [studbook.horse_inspection](studbook.horse_inspection.md) | この行が属する世界（セーブデータ）のID |
+| world_id | uuid |  | false | [studbook.breeding_registration](studbook.breeding_registration.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) [studbook.horse_ownership](studbook.horse_ownership.md) | [iam.world](iam.world.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) [studbook.horse_inspection](studbook.horse_inspection.md) | この行が属する世界（セーブデータ）のID |
 | foreign_sire_name | varchar(255) |  | true |  |  | 父である外国種牡馬の馬名（持込馬のみ） |
 | foreign_sire_stud_book_country | varchar(255) |  | true |  |  | 父である外国種牡馬を登録している血統登録機関の国（持込馬のみ） |
 | foreign_sire_breed_type | varchar(32) |  | true |  |  | 父である外国種牡馬の品種（持込馬のみ） |
@@ -78,6 +78,7 @@ erDiagram
 "studbook.blood_horse" }o--o| "studbook.blood_horse" : "FOREIGN KEY (world_id, dam_id) REFERENCES studbook.blood_horse(world_id, id)"
 "studbook.blood_horse" }o--o| "studbook.blood_horse" : "FOREIGN KEY (world_id, sire_id) REFERENCES studbook.blood_horse(world_id, id)"
 "studbook.breeding_result" }o--o| "studbook.blood_horse" : "FOREIGN KEY (world_id, covering_stallion_id) REFERENCES studbook.blood_horse(world_id, id)"
+"studbook.horse_ownership" }o--|| "studbook.blood_horse" : "FOREIGN KEY (world_id, blood_horse_id) REFERENCES studbook.blood_horse(world_id, id)"
 "studbook.blood_horse" }o--|| "studbook.horse_inspection" : "FOREIGN KEY (world_id, inspection_id) REFERENCES studbook.horse_inspection(world_id, id)"
 "studbook.blood_horse" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
 "studbook.blood_horse" }o--o| "studbook.breeding_result" : "FOREIGN KEY (world_id, bred_from_breeding_result_id) REFERENCES studbook.breeding_result(world_id, id)"
@@ -137,6 +138,13 @@ erDiagram
   varchar_255_ covering_country
   varchar_255_ covering_proof_number
   date outcome_twin_foaling_date
+}
+"studbook.horse_ownership" {
+  uuid world_id FK
+  uuid blood_horse_id FK
+  uuid owner_id FK
+  date effective_on
+  date reported_on
 }
 "studbook.horse_inspection" {
   uuid id

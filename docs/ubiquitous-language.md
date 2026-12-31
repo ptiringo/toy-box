@@ -58,6 +58,8 @@
 
 | 用語（英） | 和名 | 種別 | 定義 | 別名・禁止語 |
 | --- | --- | --- | --- | --- |
+| Party | 当事者 | 集約ルート | 一つの世界に登録した届出上の個人（`INDIVIDUAL`）または法人（`ORGANIZATION`）。 | 所有者や代理人は手続ごとの役割 |
+| PartyName | 氏名・名称 | 値オブジェクト | 個人の氏名または法人の名称。空白だけの記載は認めない。 | 同名でも同一人とは限らない |
 | PartyId | 当事者ID | 値オブジェクト | 届出上の個人・法人を識別する。所有者・報告義務者・登録申込者を同じ ID で照合する。 | 代理人や操作プレイヤーの ID で代用しない |
 | HorseOwnershipHistory | 馬の所有履歴 | 集約ルート | 登録馬ごとに届出上の所有関係を所有開始日順に保持する。対象馬の `BloodHorseId` で識別する。 | 管理者の転入・転出と所有者変更を区別する |
 | OwnershipRecord | 所有記録 | 値オブジェクト | 所有者、所有開始日（`effectiveOn`）、届出日（`reportedOn`）の組。最初に確認できた所有関係とその後の異動を表す。 | 届出が遅れても所有開始日は変わらない |
@@ -65,7 +67,8 @@
 [登録規程第8条の2](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=3) に従い、提出書類に基づく所有関係を扱う。
 [異動報告書](https://www.jairs.jp/contents/pdf/tennyutodoke.pdf) の異動年月日と届出日を分けて記録する。
 モデルでは、判明している記録のうち指定日以前で最後に所有を開始した者をその日の所有者とする。
-最初の記録より前は不明。同じ開始日に異なる記録があれば照合を求める。
+最初の記録より前は不明。確認済みの記録だけを追記し、同じ記録の再送では履歴を増やさない。
+同じ開始日に所有者や届出日が異なる記録があれば、上書きせず照合を求める。
 `reportedBy` で基準日までに届出のあった履歴に絞れる。申込時・違反認定時に記録した当事者は、後日の届出で書き換えない。
 
 #### 登録申込み（registration サブドメイン）
@@ -299,6 +302,7 @@ graph LR
 | FoalRegistrationApplication | 集約ルート | domain.studbook.model.registration |
 | HorseInspection | 集約ルート | domain.studbook.model.inspection |
 | HorseOwnershipHistory | 集約ルート | domain.studbook.model.ownership |
+| Party | 集約ルート | domain.studbook.model.party |
 | BloodHorseId | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | BreedType | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | Breeder | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
@@ -353,6 +357,7 @@ graph LR
 | ParentageDetermination.ByOverseasInstitution | 値オブジェクト | domain.studbook.model.inspection |
 | ParentageDetermination.NotApplicable | 値オブジェクト | domain.studbook.model.inspection |
 | PartyId | 値オブジェクト | domain.studbook.model.party |
+| PartyName | 値オブジェクト | domain.studbook.model.party |
 | PedigreeRegistrationNumber | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | RegistrationApplicationId | 値オブジェクト | domain.studbook.model.registration |
 | ReviewReason | 値オブジェクト | domain.studbook.model.registration |
@@ -366,6 +371,8 @@ graph LR
 | BreedingResultRepository | リポジトリポート | domain.studbook.model.breeding |
 | CoveringReportRepository | リポジトリポート | domain.studbook.model.breeding |
 | HorseInspectionRepository | リポジトリポート | domain.studbook.model.inspection |
+| HorseOwnershipHistoryRepository | リポジトリポート | domain.studbook.model.ownership |
+| PartyRepository | リポジトリポート | domain.studbook.model.party |
 | HorseNamed | ドメインイベント | domain.studbook.model.horse.bloodhorse |
 | allocateFoalSlot | ドメインサービス | domain.studbook.service.horse |
 | ensureBreedingRegistrationNumberAvailable | ドメインサービス | domain.studbook.service.breeding |

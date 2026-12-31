@@ -22,6 +22,8 @@ import org.springframework.boot.runApplication
             Tag(name = "World", description = "世界リソース（IAM: プレイヤーごとのセーブデータの CRUD）"),
             Tag(name = "Jockey", description = "騎手リソース（JRA: 騎手の登録・取得）"),
             Tag(name = "BloodHorse", description = "軽種馬リソース（JAIRS: 血統登録・馬名登録）"),
+            Tag(name = "Party", description = "軽種馬登録の当事者（個人・法人）"),
+            Tag(name = "HorseOwnershipHistory", description = "登録馬の確認済み所有履歴"),
             Tag(name = "HorseInspection", description = "審査リソース（JAIRS: 個体識別・親子判定の記録・取得）"),
             Tag(name = "BreedingRegistration", description = "繁殖登録リソース（JAIRS: 繁殖の用に供するための登録）"),
             Tag(name = "BreedingResult", description = "繁殖成績リソース（JAIRS: 種付・分娩結果・成績報告・年次集計）"),

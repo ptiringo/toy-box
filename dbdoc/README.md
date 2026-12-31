@@ -13,6 +13,8 @@
 | [iam.account](iam.account.md) | 3 | この API の利用者アカウント（IdP の subject に世界を結びつける） | BASE TABLE |
 | [iam.world](iam.world.md) | 4 | プレイヤーごとの世界（セーブデータ）。全ドメインのデータはいずれかの世界に属する | BASE TABLE |
 | [shared.idempotency_record](shared.idempotency_record.md) | 5 | 再送を識別する冪等キーの記録（Idempotency-Key ヘッダ） | BASE TABLE |
+| [studbook.party](studbook.party.md) | 5 | 軽種馬登録の届出上の当事者（個人・法人） | BASE TABLE |
+| [studbook.horse_ownership](studbook.horse_ownership.md) | 5 | 登録馬の確認済み所有履歴（所有開始日ごとに追記） | BASE TABLE |
 
 ## Stored procedures and functions
 
@@ -41,6 +43,10 @@ erDiagram
 "studbook.covering_report" }o--|| "studbook.breeding_registration" : "FOREIGN KEY (world_id, stallion_breeding_registration_id) REFERENCES studbook.breeding_registration(world_id, id)"
 "iam.world" }o--|| "iam.account" : "FOREIGN KEY (account_id) REFERENCES iam.account(id) ON DELETE CASCADE"
 "shared.idempotency_record" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.party" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.horse_ownership" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.horse_ownership" }o--|| "studbook.blood_horse" : "FOREIGN KEY (world_id, blood_horse_id) REFERENCES studbook.blood_horse(world_id, id)"
+"studbook.horse_ownership" }o--|| "studbook.party" : "FOREIGN KEY (world_id, owner_id) REFERENCES studbook.party(world_id, id)"
 
 "racing.jockey" {
   uuid id
@@ -141,6 +147,20 @@ erDiagram
   varchar_64_ request_fingerprint
   uuid resource_id
   timestamp_with_time_zone created_at
+}
+"studbook.party" {
+  uuid id
+  uuid world_id FK
+  text kind
+  text name
+  bigint version
+}
+"studbook.horse_ownership" {
+  uuid world_id FK
+  uuid blood_horse_id FK
+  uuid owner_id FK
+  date effective_on
+  date reported_on
 }
 ```
 
