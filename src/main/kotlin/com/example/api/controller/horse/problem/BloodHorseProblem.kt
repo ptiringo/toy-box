@@ -6,7 +6,9 @@ import com.example.api.application.studbook.horse.RegisterBroughtInFoalUseCaseEr
 import com.example.api.application.studbook.horse.RegisterCarriedOverHorseUseCaseError
 import com.example.api.application.studbook.horse.RegisterFoalUseCaseError
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCaseError
+import com.example.api.application.studbook.registration.RegistrationError
 import com.example.api.controller.problem
+import com.example.api.controller.registration.problem.toProblemDetail
 import com.example.api.domain.studbook.model.horse.bloodhorse.RegisterInStudBookError
 import com.example.api.domain.studbook.service.horse.RegisterBroughtInFoalError
 import com.example.api.domain.studbook.service.horse.RegisterFoalError
@@ -190,7 +192,7 @@ fun RegisterFoalUseCaseError.toProblemDetail(): ProblemDetail =
         is RegisterFoalUseCaseError.RegistrationNumberAlreadyTaken ->
             registrationNumberAlreadyTaken(registrationNumber)
         RegisterFoalUseCaseError.InvalidMicrochipNumber -> invalidMicrochipNumber()
-        RegisterFoalUseCaseError.BlankBreeder -> blankBreeder()
+        is RegisterFoalUseCaseError.Application -> cause.registrationProblem()
         is RegisterFoalUseCaseError.BreedingResultNotFound ->
             referencedBreedingResultNotFound(breedingResultId)
         is RegisterFoalUseCaseError.BreedingRegistrationNotFound ->
@@ -237,7 +239,7 @@ fun RegisterBroughtInFoalUseCaseError.toProblemDetail(): ProblemDetail =
         is RegisterBroughtInFoalUseCaseError.RegistrationNumberAlreadyTaken ->
             registrationNumberAlreadyTaken(registrationNumber)
         RegisterBroughtInFoalUseCaseError.InvalidMicrochipNumber -> invalidMicrochipNumber()
-        RegisterBroughtInFoalUseCaseError.BlankBreeder -> blankBreeder()
+        is RegisterBroughtInFoalUseCaseError.Application -> cause.registrationProblem()
         is RegisterBroughtInFoalUseCaseError.BreedingResultNotFound ->
             referencedBreedingResultNotFound(breedingResultId)
         is RegisterBroughtInFoalUseCaseError.BreedingRegistrationNotFound ->
@@ -278,3 +280,13 @@ fun BloodHorseNotFound.toProblemDetail(): ProblemDetail =
             detail = "指定された ID の軽種馬は存在しません。",
         )
         .apply { setProperty("bloodHorseId", id) }
+
+private fun RegistrationError.registrationProblem(): ProblemDetail =
+    if (this == RegistrationError.NotFound)
+        problem(
+            HttpStatus.UNPROCESSABLE_CONTENT,
+            "referenced-application-not-found",
+            "Referenced application not found",
+            "指定された申込みが存在しません。",
+        )
+    else toProblemDetail()

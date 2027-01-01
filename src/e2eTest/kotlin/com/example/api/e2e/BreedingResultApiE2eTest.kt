@@ -117,6 +117,42 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             )
         reportFoaling(breedingResultId)
 
+        val ownerId = create("parties", mapOf("kind" to "INDIVIDUAL", "name" to "申込者"))
+
+        fun reviewedApplication(): String {
+            val id =
+                create(
+                    "foalRegistrationApplications",
+                    mapOf(
+                        "ownerId" to ownerId,
+                        "appliedOn" to "2025-03-21",
+                        "dateOfBirth" to "2025-03-20",
+                        "breedingResultId" to breedingResultId,
+                        "sex" to "FEMALE",
+                        "coatColor" to "BAY",
+                        "breedType" to "THOROUGHBRED",
+                        "breeder" to "テスト牧場",
+                    ),
+                )
+            restTestClient
+                .post()
+                .uri(
+                    "/api/worlds/{worldId}/foalRegistrationApplications/{id}:reviewRefusal",
+                    worldId,
+                    id,
+                )
+                .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(mapOf("reviewedOn" to "2025-03-21"))
+                .exchange()
+                .expectStatus()
+                .isOk
+                .expectBody()
+                .jsonPath("$.review")
+                .isEqualTo("NOT_APPLICABLE")
+            return id
+        }
+
         fun registerFoal(registrationNumber: String, microchipNumber: String) =
             restTestClient
                 .post()
@@ -125,11 +161,7 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
                     mapOf(
-                        "breedingResultId" to breedingResultId,
-                        "sex" to "FEMALE",
-                        "coatColor" to "BAY",
-                        "breedType" to "THOROUGHBRED",
-                        "breeder" to "テスト牧場",
+                        "registrationApplicationId" to reviewedApplication(),
                         "microchipNumber" to microchipNumber,
                         "dnaParentage" to "CONSISTENT",
                         "registrationNumber" to registrationNumber,
@@ -164,6 +196,23 @@ class BreedingResultApiE2eTest(val restTestClient: RestTestClient) : PostgresCon
             .isEqualTo("foal-limit-reached")
             .jsonPath("$.limit")
             .isEqualTo(1)
+    }
+
+    private fun create(path: String, fields: Map<String, String>): String {
+        val response =
+            restTestClient
+                .post()
+                .uri("/api/worlds/{worldId}/$path", worldId)
+                .header(HttpHeaders.AUTHORIZATION, TestJwt.bearerToken())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(fields)
+                .exchange()
+                .expectStatus()
+                .isCreated
+                .expectBody()
+                .returnResult()
+                .responseBody
+        return JsonPath.read(String(response!!), "$.id")
     }
 
     /** 審査との JOIN で得るマイクロチップ番号と、繁殖成績から決まる父母を含めて読み戻す。 */

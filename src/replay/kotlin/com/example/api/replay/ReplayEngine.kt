@@ -22,6 +22,12 @@ import com.example.api.application.studbook.horse.RegisterFoalCommand
 import com.example.api.application.studbook.horse.RegisterFoalUseCase
 import com.example.api.application.studbook.horse.RegisterImportedHorseUseCase
 import com.example.api.application.studbook.horse.RegisteredBloodHorse
+import com.example.api.application.studbook.party.RegisterPartyCommand
+import com.example.api.application.studbook.party.RegisterPartyUseCase
+import com.example.api.application.studbook.registration.ApplyForFoalRegistrationCommand
+import com.example.api.application.studbook.registration.ApplyForFoalRegistrationUseCase
+import com.example.api.application.studbook.registration.ReviewRefusalCommand
+import com.example.api.application.studbook.registration.ReviewRefusalUseCase
 import com.example.api.domain.shared.Actor
 import com.example.api.domain.shared.Command
 import com.example.api.domain.studbook.model.breeding.BreedingRegistration
@@ -30,6 +36,7 @@ import com.example.api.domain.studbook.model.horse.bloodhorse.BreedType
 import com.example.api.domain.studbook.model.horse.bloodhorse.CoatColor
 import com.example.api.domain.studbook.model.horse.bloodhorse.Sex
 import com.example.api.domain.studbook.model.inspection.DnaParentageResult
+import com.example.api.domain.studbook.model.party.PartyKind
 import com.example.api.replay.fixture.CoveredSeasonFixture
 import com.example.api.replay.fixture.CoveredSynthesized
 import com.example.api.replay.fixture.DomesticCoveringFixture
@@ -40,8 +47,10 @@ import com.example.api.replay.fixture.HorseFixture
 import com.example.api.replay.fixture.HorseSynthesized
 import com.example.api.replay.fixture.OverseasCoveringFixture
 import com.example.api.replay.fixture.UncoveredSeasonFixture
+import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.fold
+import com.github.michaelbull.result.getOrElse
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -62,6 +71,9 @@ class ReplayEngine(
     private val recordUncovered: RecordUncoveredUseCase,
     private val submitCoveringReport: SubmitCoveringReportUseCase,
     private val reportFoaling: ReportFoalingUseCase,
+    private val registerParty: RegisterPartyUseCase,
+    private val applyForFoal: ApplyForFoalRegistrationUseCase,
+    private val reviewRefusal: ReviewRefusalUseCase,
     private val registerFoal: RegisterFoalUseCase,
     private val registerBroughtInFoal: RegisterBroughtInFoalUseCase,
     private val nameHorse: NameHorseUseCase,
@@ -207,10 +219,16 @@ class ReplayEngine(
         //    双子の生産はもう一頭（twinFoal）も同じ手順で登録する（2 頭目は TWIN 枠。#625）。
         val foals =
             listOfNotNull(
-                facts.foal?.let { f -> synth.foal?.let { f to it } },
-                facts.twinFoal?.let { f -> synth.twinFoal?.let { f to it } },
+                facts.foal?.let { f ->
+                    synth.foal?.let { Triple(f, it, requireNotNull(facts.foaling.foalingDate)) }
+                },
+                facts.twinFoal?.let { f ->
+                    synth.twinFoal?.let {
+                        Triple(f, it, requireNotNull(facts.foaling.twinFoalingDate))
+                    }
+                },
             )
-        for ((foalFacts, foalSynth) in foals) {
+        for ((foalFacts, foalSynth, birth) in foals) {
             val registeredFoal =
                 session.step(
                     ReplayStep.REGISTER_FOAL,
@@ -220,6 +238,7 @@ class ReplayEngine(
                         breedingResult,
                         foalFacts,
                         foalSynth,
+                        LocalDate.parse(birth),
                         neutralClock,
                     ),
                 ) ?: return session.stop()
@@ -305,23 +324,58 @@ class ReplayEngine(
         breedingResult: BreedingResult,
         foalFacts: FoalFacts,
         foalSynth: FoalSynthesized,
+        birth: LocalDate,
         clock: Clock,
     ): Result<RegisteredBloodHorse, Any> {
         val sex = Sex.valueOf(foalFacts.sex)
         val coatColor = CoatColor.valueOf(foalFacts.coatColor)
         val breedType = BreedType.valueOf(foalFacts.breedType)
         val dnaParentage = DnaParentageResult.valueOf(foalSynth.dnaParentage)
+        // 資料にない産駒所有者と申込・判断日は再生用の仮定。生産者と同一視しない。
+        val party =
+            registerParty(
+                    actor,
+                    Command.now(RegisterPartyCommand(PartyKind.INDIVIDUAL, "再生用所有者"), clock),
+                )
+                .getOrElse {
+                    return Err(it)
+                }
+        val date = maxOf(birth, LocalDate.parse(synth.submissions.breedingReportSubmittedOn))
+        val application =
+            applyForFoal(
+                    actor,
+                    Command.now(
+                        ApplyForFoalRegistrationCommand(
+                            breedingResult.id.value,
+                            party.id.value,
+                            null,
+                            date,
+                            sex,
+                            coatColor,
+                            breedType,
+                            birth,
+                            foalFacts.breeder,
+                        ),
+                        clock,
+                    ),
+                )
+                .getOrElse {
+                    return Err(it)
+                }
+        reviewRefusal(
+                actor,
+                Command.now(ReviewRefusalCommand(application.id.value, date, null, null), clock),
+            )
+            .getOrElse {
+                return Err(it)
+            }
         return when (synth.covering) {
             is DomesticCoveringFixture ->
                 registerFoal(
                     actor,
                     Command.now(
                         RegisterFoalCommand(
-                            breedingResultId = breedingResult.id.value,
-                            sex = sex,
-                            coatColor = coatColor,
-                            breedType = breedType,
-                            breeder = foalFacts.breeder,
+                            registrationApplicationId = application.id.value,
                             microchipNumber = foalSynth.microchipNumber,
                             dnaParentage = dnaParentage,
                             registrationNumber = foalSynth.pedigreeRegistrationNumber,
@@ -334,11 +388,7 @@ class ReplayEngine(
                     actor,
                     Command.now(
                         RegisterBroughtInFoalCommand(
-                            breedingResultId = breedingResult.id.value,
-                            sex = sex,
-                            coatColor = coatColor,
-                            breedType = breedType,
-                            breeder = foalFacts.breeder,
+                            registrationApplicationId = application.id.value,
                             microchipNumber = foalSynth.microchipNumber,
                             dnaParentage = dnaParentage,
                             registrationNumber = foalSynth.pedigreeRegistrationNumber,
