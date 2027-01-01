@@ -400,11 +400,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
         private val validBody =
             jsonMapper.writeValueAsString(
                 RegisterFoalRequest(
-                    breedingResultId = breedingResultId,
-                    sex = SexDto.FEMALE,
-                    coatColor = CoatColorDto.BAY,
-                    breedType = BreedTypeDto.THOROUGHBRED,
-                    breeder = "ノーザンファーム",
+                    registrationApplicationId = breedingResultId,
                     microchipNumber = "392140000000003",
                     dnaParentage = DnaParentageResultDto.CONSISTENT,
                     registrationNumber = "2000104567",
@@ -454,11 +450,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .isEqualTo("DOMESTIC")
 
             val payload = captured.single().payload
-            assert(payload.breedingResultId == breedingResultId)
-            assert(payload.sex == Sex.FEMALE)
-            assert(payload.coatColor == CoatColor.BAY)
-            assert(payload.breedType == BreedType.THOROUGHBRED)
-            assert(payload.breeder == "ノーザンファーム")
+            assert(payload.registrationApplicationId == breedingResultId)
             assert(payload.microchipNumber == "392140000000003")
             assert(payload.dnaParentage == DnaParentageResult.CONSISTENT)
             assert(payload.registrationNumber == "2000104567")
@@ -479,15 +471,6 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 RegisterFoalUseCaseError.InvalidMicrochipNumber,
                 HttpStatus.BAD_REQUEST,
                 "invalid-microchip-number",
-            )
-        }
-
-        @Test
-        fun `生産者が空なら 400`() {
-            expectProblem(
-                RegisterFoalUseCaseError.BlankBreeder,
-                HttpStatus.BAD_REQUEST,
-                "blank-breeder",
             )
         }
 
@@ -635,11 +618,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
         private val validBody =
             jsonMapper.writeValueAsString(
                 RegisterBroughtInFoalRequest(
-                    breedingResultId = breedingResultId,
-                    sex = SexDto.FEMALE,
-                    coatColor = CoatColorDto.BAY,
-                    breedType = BreedTypeDto.THOROUGHBRED,
-                    breeder = "ノーザンファーム",
+                    registrationApplicationId = breedingResultId,
                     microchipNumber = "392140000000003",
                     dnaParentage = DnaParentageResultDto.CONSISTENT,
                     registrationNumber = "2000104567",
@@ -688,11 +667,7 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
                 .isEqualTo("BROUGHT_IN")
 
             val payload = captured.single().payload
-            assert(payload.breedingResultId == breedingResultId)
-            assert(payload.sex == Sex.FEMALE)
-            assert(payload.coatColor == CoatColor.BAY)
-            assert(payload.breedType == BreedType.THOROUGHBRED)
-            assert(payload.breeder == "ノーザンファーム")
+            assert(payload.registrationApplicationId == breedingResultId)
             assert(payload.microchipNumber == "392140000000003")
             assert(payload.dnaParentage == DnaParentageResult.CONSISTENT)
             assert(payload.registrationNumber == "2000104567")
@@ -719,13 +694,6 @@ class BloodHorseControllerTest(val mockMvc: MockMvc, val jsonMapper: JsonMapper)
             stubError(RegisterBroughtInFoalUseCaseError.InvalidMicrochipNumber)
 
             postAndExpect(HttpStatus.BAD_REQUEST, "invalid-microchip-number")
-        }
-
-        @Test
-        fun `BlankBreeder で 400 と problem+json が返ること`() {
-            stubError(RegisterBroughtInFoalUseCaseError.BlankBreeder)
-
-            postAndExpect(HttpStatus.BAD_REQUEST, "blank-breeder")
         }
 
         @Test

@@ -9,6 +9,7 @@ import com.example.api.controller.RequestFingerprint
 import com.example.api.controller.jockey.problem.toProblemDetail
 import com.example.api.controller.jockey.request.RegisterJockeyRequest
 import com.example.api.controller.orThrowProblem
+import com.example.api.controller.shared.problem.toProblemDetail
 import com.example.api.domain.shared.Actor
 import com.example.api.domain.shared.Command
 import com.example.api.domain.shared.Idempotency

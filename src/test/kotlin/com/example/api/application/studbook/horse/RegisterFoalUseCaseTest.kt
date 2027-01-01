@@ -16,7 +16,6 @@ import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorse
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseFixture
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseRepository
 import com.example.api.domain.studbook.model.horse.bloodhorse.BreedType
-import com.example.api.domain.studbook.model.horse.bloodhorse.CoatColor
 import com.example.api.domain.studbook.model.horse.bloodhorse.FoalPosition
 import com.example.api.domain.studbook.model.horse.bloodhorse.Origin
 import com.example.api.domain.studbook.model.horse.bloodhorse.RegisterInStudBookError
@@ -45,19 +44,12 @@ class RegisterFoalUseCaseTest {
 
     private fun command(
         breedingResultId: UUID,
-        sex: Sex = Sex.MALE,
-        breedType: BreedType = BreedType.THOROUGHBRED,
         microchipNumber: String = "392140000000001",
-        breeder: String = "ノーザンファーム",
         registrationNumber: String = "2024104567",
     ): Command<RegisterFoalCommand> =
         Command(
             RegisterFoalCommand(
-                breedingResultId = breedingResultId,
-                sex = sex,
-                coatColor = CoatColor.BAY,
-                breedType = breedType,
-                breeder = breeder,
+                registrationApplicationId = breedingResultId,
                 microchipNumber = microchipNumber,
                 dnaParentage = DnaParentageResult.CONSISTENT,
                 registrationNumber = registrationNumber,
@@ -66,7 +58,7 @@ class RegisterFoalUseCaseTest {
         )
 
     /** 父・母・繁殖登録・繁殖成績（生産済み）が解決できる正常系の土台を組む。 */
-    private class Wiring {
+    private inner class Wiring {
         val sire: BloodHorse = BloodHorseFixture.bloodHorse(sex = Sex.MALE)
         val dam: BloodHorse = BloodHorseFixture.bloodHorse(sex = Sex.FEMALE)
         val breedingRegistration: BreedingRegistration =
@@ -100,11 +92,12 @@ class RegisterFoalUseCaseTest {
                 every { save(worldId, any()) } answers { secondArg() }
             }
 
-        fun useCase() =
+        fun useCase(breed: BreedType = BreedType.THOROUGHBRED) =
             RegisterFoalUseCase(
                 breedingResultRepository,
                 breedingRegistrationRepository,
                 bloodHorseRepository,
+                reviewedApplications(foalingDate, breed),
                 horseInspectionRepository,
             )
     }
@@ -166,16 +159,6 @@ class RegisterFoalUseCaseTest {
             assert(result.getError() == RegisterFoalUseCaseError.InvalidMicrochipNumber)
             verify(exactly = 0) { w.bloodHorseRepository.save(worldId, any()) }
         }
-
-        @Test
-        fun `生産者名がブランクだと BlankBreeder を返す`() {
-            val w = Wiring()
-
-            val result = w.useCase()(actor, command(w.breedingResult.id.value, breeder = ""))
-
-            assert(result.getError() == RegisterFoalUseCaseError.BlankBreeder)
-            verify(exactly = 0) { w.bloodHorseRepository.save(worldId, any()) }
-        }
     }
 
     @Nested
@@ -192,6 +175,7 @@ class RegisterFoalUseCaseTest {
                     repository,
                     mockk(),
                     mockk(relaxed = true),
+                    reviewedApplications(foalingDate),
                     mockk(relaxed = true),
                 )
 
@@ -342,6 +326,7 @@ class RegisterFoalUseCaseTest {
                     w.breedingResultRepository,
                     w.breedingRegistrationRepository,
                     w.bloodHorseRepository,
+                    reviewedApplications(foalingDate),
                     strictInspectionRepository,
                 )
 

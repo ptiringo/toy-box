@@ -8,8 +8,8 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| id | uuid |  | false | [studbook.horse_ownership](studbook.horse_ownership.md) |  | 当事者ID |
-| world_id | uuid |  | false | [studbook.horse_ownership](studbook.horse_ownership.md) | [iam.world](iam.world.md) | 当事者が属する世界のID |
+| id | uuid |  | false | [studbook.horse_ownership](studbook.horse_ownership.md) [studbook.breeding_report_violation](studbook.breeding_report_violation.md) [studbook.foal_registration_application](studbook.foal_registration_application.md) |  | 当事者ID |
+| world_id | uuid |  | false | [studbook.horse_ownership](studbook.horse_ownership.md) [studbook.breeding_report_violation](studbook.breeding_report_violation.md) [studbook.foal_registration_application](studbook.foal_registration_application.md) | [iam.world](iam.world.md) | 当事者が属する世界のID |
 | kind | text |  | false |  |  | 当事者の区分（INDIVIDUAL 個人、ORGANIZATION 法人） |
 | name | text |  | false |  |  | 届出上の氏名または名称（同名を許す） |
 | version | bigint |  | false |  |  | 楽観ロックのバージョン |
@@ -43,6 +43,10 @@
 erDiagram
 
 "studbook.horse_ownership" }o--|| "studbook.party" : "FOREIGN KEY (world_id, owner_id) REFERENCES studbook.party(world_id, id)"
+"studbook.breeding_report_violation" }o--|| "studbook.party" : "FOREIGN KEY (world_id, liable_party_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--o| "studbook.party" : "FOREIGN KEY (world_id, agent_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--o| "studbook.party" : "FOREIGN KEY (world_id, dam_owner_at_birth_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--|| "studbook.party" : "FOREIGN KEY (world_id, owner_id) REFERENCES studbook.party(world_id, id)"
 "studbook.party" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
 
 "studbook.party" {
@@ -58,6 +62,33 @@ erDiagram
   uuid owner_id FK
   date effective_on
   date reported_on
+}
+"studbook.breeding_report_violation" {
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid liable_party_id FK
+  text breach
+  date recognized_on
+  text recognition_reason
+}
+"studbook.foal_registration_application" {
+  uuid id
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid owner_id FK
+  uuid agent_id FK
+  uuid dam_owner_at_birth_id FK
+  date applied_on
+  text sex
+  text coat_color
+  text breed_type
+  date date_of_birth
+  text breeder
+  text review_type
+  date reviewed_on
+  uuid violation_result_id FK
+  text decision_reason
+  uuid blood_horse_id FK
 }
 "iam.world" {
   uuid id

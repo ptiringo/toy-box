@@ -1,25 +1,20 @@
 package com.example.api.application.studbook.horse
 
+import com.example.api.application.studbook.registration.RegistrationError
 import com.example.api.domain.shared.Actor
 import com.example.api.domain.shared.Command
 import com.example.api.domain.studbook.model.breeding.BreedingRegistrationRepository
-import com.example.api.domain.studbook.model.breeding.BreedingResultId
 import com.example.api.domain.studbook.model.breeding.BreedingResultRepository
-import com.example.api.domain.studbook.model.horse.bloodhorse.BlankBreeder
 import com.example.api.domain.studbook.model.horse.bloodhorse.BlankPedigreeRegistrationNumber
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseRepository
-import com.example.api.domain.studbook.model.horse.bloodhorse.BreedType
-import com.example.api.domain.studbook.model.horse.bloodhorse.Breeder
-import com.example.api.domain.studbook.model.horse.bloodhorse.CoatColor
-import com.example.api.domain.studbook.model.horse.bloodhorse.FoalIdentity
 import com.example.api.domain.studbook.model.horse.bloodhorse.PedigreeRegistrationNumber
-import com.example.api.domain.studbook.model.horse.bloodhorse.Sex
 import com.example.api.domain.studbook.model.inspection.DnaParentageResult
 import com.example.api.domain.studbook.model.inspection.HorseInspection
 import com.example.api.domain.studbook.model.inspection.HorseInspectionRepository
 import com.example.api.domain.studbook.model.inspection.InvalidMicrochipNumber
 import com.example.api.domain.studbook.model.inspection.MicrochipNumber
 import com.example.api.domain.studbook.model.inspection.ParentageDetermination
+import com.example.api.domain.studbook.model.registration.FoalRegistrationApplicationRepository
 import com.example.api.domain.studbook.service.horse.RegisterBroughtInFoalError
 import com.example.api.domain.studbook.service.horse.ensurePedigreeRegistrationNumberAvailable
 import com.example.api.domain.studbook.service.horse.registerBroughtInFoal
@@ -32,37 +27,13 @@ import java.util.UUID
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
-/**
- * 持込馬血統登録ユースケースの入力コマンド。
- *
- * 海外種付の産駒（持込馬）の血統登録申請に相当する境界の生入力（#624 / ADR-0087）。国内種付の産駒の [RegisterFoalCommand]
- * と同じく、父・母・出生日は申請者が持ち込まず、報告済みの繁殖成績（[breedingResultId]）から定まる:
- * - 父 = 海外種付（`Covering.Overseas.sire`）の外国種牡馬
- * - 母 = 繁殖登録（`breedingRegistration.registeredHorseId`、ロールは繁殖牝馬）の繁殖牝馬
- * - 出生日 = 分娩結果（`FoalingOutcome.LiveFoal.foalingDate`）
- *
- * よって本コマンドは繁殖成績IDと、仔馬自身の個体識別（生年月日・父母を除く）のみを受け取る。VO で表す項目（番号・ マイクロチップ・生産者）は素の文字列で受け取り、ユースケース内で各 VO の
- * `create` を通して検証する。
- *
- * @property breedingResultId 産駒が生じた繁殖成績ID（種付が海外種付で、分娩結果が報告済みであること）
- * @property sex 性
- * @property coatColor 毛色
- * @property breedType 品種
- * @property breeder 生産者名
- * @property microchipNumber マイクロチップ番号
- * @property dnaParentage 申告された父母との DNA 型による親子判定結果
- * @property registrationNumber 交付される血統登録番号
- */
+/** 判断済みの申込書に、通常審査の結果と血統登録番号を加える。 */
 data class RegisterBroughtInFoalCommand(
-    val breedingResultId: UUID,
-    val sex: Sex,
-    val coatColor: CoatColor,
-    val breedType: BreedType,
-    val breeder: String,
-    val microchipNumber: String,
-    val dnaParentage: DnaParentageResult,
-    val registrationNumber: String,
-)
+    override val registrationApplicationId: UUID,
+    override val microchipNumber: String,
+    override val dnaParentage: DnaParentageResult,
+    override val registrationNumber: String,
+) : FoalRegistrationCommand
 
 /** 持込馬血統登録時に発生しうる業務ルール違反。 */
 sealed interface RegisterBroughtInFoalUseCaseError {
@@ -76,8 +47,7 @@ sealed interface RegisterBroughtInFoalUseCaseError {
     /** マイクロチップ番号が 15 桁の数字でない。 */
     data object InvalidMicrochipNumber : RegisterBroughtInFoalUseCaseError
 
-    /** 生産者名がブランク。 */
-    data object BlankBreeder : RegisterBroughtInFoalUseCaseError
+    data class Application(val cause: RegistrationError) : RegisterBroughtInFoalUseCaseError
 
     /** 登録対象として指定された繁殖成績が存在しない。 */
     data class BreedingResultNotFound(val breedingResultId: UUID) :
@@ -117,6 +87,7 @@ class RegisterBroughtInFoalUseCase(
     private val breedingResultRepository: BreedingResultRepository,
     private val breedingRegistrationRepository: BreedingRegistrationRepository,
     private val bloodHorseRepository: BloodHorseRepository,
+    private val applications: FoalRegistrationApplicationRepository,
     private val horseInspectionRepository: HorseInspectionRepository,
 ) {
     @Transactional
@@ -132,6 +103,24 @@ class RegisterBroughtInFoalUseCase(
                     RegisterBroughtInFoalUseCaseError.InvalidRegistrationNumber
                 }
                 .bind()
+        val prepared =
+            applications
+                .prepare(actor.worldId, input, bloodHorseRepository, horseInspectionRepository)
+                .mapError { RegisterBroughtInFoalUseCaseError.Application(it) }
+                .bind()
+        prepared.previous?.let {
+            return@binding it
+        }
+        register(actor, input, registrationNumber, prepared).bind()
+    }
+
+    private fun register(
+        actor: Actor,
+        input: RegisterBroughtInFoalCommand,
+        registrationNumber: PedigreeRegistrationNumber,
+        prepared: PreparedRegistration,
+    ): Result<RegisteredBloodHorse, RegisterBroughtInFoalUseCaseError> = binding {
+        val application = prepared.application
         ensurePedigreeRegistrationNumberAvailable(
                 actor.worldId,
                 registrationNumber,
@@ -144,13 +133,14 @@ class RegisterBroughtInFoalUseCase(
         // 審査をメモリ内で組み立てる。前提条件検証（registerBroughtInFoal）を通った後にのみ永続化し、
         // 業務ルール違反での却下時に孤児レコードが残るのを防ぐ。
         val inspection = buildInspection(input).bind()
-        val foalIdentity = buildFoalIdentity(input).bind()
 
         val breedingResult =
             breedingResultRepository
-                .findById(actor.worldId, BreedingResultId(input.breedingResultId))
+                .findById(actor.worldId, application.breedingResultId)
                 .toResultOr {
-                    RegisterBroughtInFoalUseCaseError.BreedingResultNotFound(input.breedingResultId)
+                    RegisterBroughtInFoalUseCaseError.BreedingResultNotFound(
+                        application.breedingResultId.value,
+                    )
                 }
                 .bind()
 
@@ -177,10 +167,11 @@ class RegisterBroughtInFoalUseCase(
             registerBroughtInFoal(
                     breedingResult,
                     dam,
-                    foalIdentity,
+                    prepared.identity,
                     inspection,
                     registrationNumber,
                     taken,
+                    application.form.foal.dateOfBirth.value,
                 )
                 .mapError { RegisterBroughtInFoalUseCaseError.PreconditionViolated(it) }
                 .bind()
@@ -191,23 +182,8 @@ class RegisterBroughtInFoalUseCase(
             bloodHorseRepository.save(actor.worldId, bloodHorse).getOrElse {
                 error("新規の軽種馬の保存で楽観ロック競合はありえない: id=${bloodHorse.id.value}")
             }
+        applications.complete(actor.worldId, application.id, saved.id)
         RegisteredBloodHorse(saved, inspection)
-    }
-
-    /** 仔馬の個体識別を組み立てる（生産者を VO 検証）。形式不正は 400 系の入力エラーにマップする。 */
-    private fun buildFoalIdentity(
-        input: RegisterBroughtInFoalCommand,
-    ): Result<FoalIdentity, RegisterBroughtInFoalUseCaseError> = binding {
-        val breeder =
-            Breeder.create(input.breeder)
-                .mapError { _: BlankBreeder -> RegisterBroughtInFoalUseCaseError.BlankBreeder }
-                .bind()
-        FoalIdentity(
-            sex = input.sex,
-            coatColor = input.coatColor,
-            breedType = input.breedType,
-            breeder = breeder,
-        )
     }
 
     /** 審査を組み立てる（マイクロチップ番号を VO 検証）。形式不正は 400 系の入力エラーにマップする。 */

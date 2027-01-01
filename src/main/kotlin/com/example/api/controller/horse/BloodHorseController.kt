@@ -231,7 +231,7 @@ class BloodHorseController(
         summary = "国内種付の産駒を血統登録する",
         description =
             "国内種付の繁殖成績に生産として報告された産駒を血統登録し、登録した軽種馬を返す。" +
-                "父・母・生年月日は繁殖成績から定まるため受け取らない。" +
+                "非該当または不拒否の申込書に基づき通常審査を行う。" +
                 "業務ルール違反時は RFC 9457 形式の problem+json を返す。",
         tags = ["BloodHorse"],
         responses =
@@ -249,7 +249,7 @@ class BloodHorseController(
                 ),
                 ApiResponse(
                     responseCode = "400",
-                    description = "入力値が不正（登録番号・マイクロチップ・生産者など）",
+                    description = "入力値が不正（登録番号・マイクロチップなど）",
                     content =
                         [
                             Content(
@@ -261,7 +261,8 @@ class BloodHorseController(
                 ApiResponse(
                     responseCode = "409",
                     description =
-                        "血統登録番号が既に他の軽種馬に採番済み（registration-number-already-taken）、" +
+                        "申込みが未判断・拒否・別内容で登録済み、" +
+                            "血統登録番号が既に他の軽種馬に採番済み（registration-number-already-taken）、" +
                             "または繁殖成績から登録できる頭数（双子なら 2 頭・そうでなければ 1 頭）を超えた（foal-limit-reached）",
                     content =
                         [
@@ -274,7 +275,7 @@ class BloodHorseController(
                 ApiResponse(
                     responseCode = "422",
                     description =
-                        "繁殖成績・繁殖登録・父母が存在しない、海外種付である（not-domestic-covering）、" +
+                        "申込み・繁殖成績・繁殖登録・父母が存在しない、海外種付である（not-domestic-covering）、" +
                             "分娩結果が生産でない、または親子判定・品種・毛色などの前提条件を満たさない",
                     content =
                         [
@@ -304,7 +305,7 @@ class BloodHorseController(
         summary = "持込馬を血統登録する",
         description =
             "海外種付の繁殖成績に生産として報告された産駒を、持込馬として血統登録し、誕生した軽種馬を返す。" +
-                "父（外国種牡馬）・母・生年月日は繁殖成績から定まるため受け取らない。" +
+                "非該当または不拒否の申込書に基づき通常審査を行う。" +
                 "業務ルール違反時は RFC 9457 形式の problem+json を返す。",
         tags = ["BloodHorse"],
         responses =
@@ -322,7 +323,7 @@ class BloodHorseController(
                 ),
                 ApiResponse(
                     responseCode = "400",
-                    description = "入力値が不正（登録番号・マイクロチップ・生産者など）",
+                    description = "入力値が不正（登録番号・マイクロチップなど）",
                     content =
                         [
                             Content(
@@ -334,7 +335,8 @@ class BloodHorseController(
                 ApiResponse(
                     responseCode = "409",
                     description =
-                        "血統登録番号が既に他の軽種馬に採番済み（registration-number-already-taken）、" +
+                        "申込みが未判断・拒否・別内容で登録済み、" +
+                            "血統登録番号が既に他の軽種馬に採番済み（registration-number-already-taken）、" +
                             "または繁殖成績から登録できる頭数（双子なら 2 頭・そうでなければ 1 頭）を超えた（foal-limit-reached）",
                     content =
                         [
@@ -347,7 +349,7 @@ class BloodHorseController(
                 ApiResponse(
                     responseCode = "422",
                     description =
-                        "繁殖成績・繁殖登録・母が存在しない、種付が海外種付でない、分娩結果が生産でない、" +
+                        "申込み・繁殖成績・繁殖登録・母が存在しない、種付が海外種付でない、分娩結果が生産でない、" +
                             "または母が雌でない・品種や毛色が整合しないなどの前提条件を満たさない",
                     content =
                         [

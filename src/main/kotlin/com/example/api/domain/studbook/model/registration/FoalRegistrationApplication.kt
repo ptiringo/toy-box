@@ -6,6 +6,7 @@ import com.example.api.domain.studbook.model.breeding.BreedingRegistration
 import com.example.api.domain.studbook.model.breeding.BreedingResult
 import com.example.api.domain.studbook.model.breeding.BreedingResultId
 import com.example.api.domain.studbook.model.breeding.FoalingOutcome
+import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseId
 import com.example.api.domain.studbook.model.horse.bloodhorse.StudBookEntry
 import com.example.api.domain.studbook.model.ownership.HorseOwnershipHistory
 import com.example.api.domain.studbook.model.party.PartyId
@@ -81,7 +82,16 @@ private constructor(
     val breedingResultId: BreedingResultId,
     val damOwnerAtBirthId: PartyId?,
     val review: RefusalReview,
+    val bloodHorseId: BloodHorseId? = null,
 ) : Entity<RegistrationApplicationId>() {
+    val allowsRegistration: Boolean
+        get() =
+            when (val result = review) {
+                RefusalReview.Pending -> false
+                is RefusalReview.NotApplicable -> true
+                is RefusalReview.Decided -> result.decision is RefusalDecision.DeclineToRefuse
+            }
+
     val applicantId: PartyId
         get() = form.ownerId
 
@@ -115,6 +125,24 @@ private constructor(
         FoalRegistrationApplication(id, form, breedingResultId, damOwnerAtBirthId, result)
 
     companion object {
+        /** 申込み時点の届出内容と、確定済みの判断をそのまま復元する。 */
+        fun reconstitute(
+            id: RegistrationApplicationId,
+            form: FoalRegistrationForm,
+            breedingResultId: BreedingResultId,
+            damOwnerAtBirthId: PartyId?,
+            review: RefusalReview,
+            bloodHorseId: BloodHorseId?,
+        ) =
+            FoalRegistrationApplication(
+                id,
+                form,
+                breedingResultId,
+                damOwnerAtBirthId,
+                review,
+                bloodHorseId,
+            )
+
         /** 申告された生年月日を分娩結果と照合する。出生時の母馬所有者が不明でも申込者は特定できる。 */
         fun applyForRegistration(
             form: FoalRegistrationForm,

@@ -16,7 +16,6 @@ import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorse
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseFixture
 import com.example.api.domain.studbook.model.horse.bloodhorse.BloodHorseRepository
 import com.example.api.domain.studbook.model.horse.bloodhorse.BreedType
-import com.example.api.domain.studbook.model.horse.bloodhorse.CoatColor
 import com.example.api.domain.studbook.model.horse.bloodhorse.FoalPosition
 import com.example.api.domain.studbook.model.horse.bloodhorse.Origin
 import com.example.api.domain.studbook.model.horse.bloodhorse.RegisterInStudBookError
@@ -45,18 +44,12 @@ class RegisterBroughtInFoalUseCaseTest {
 
     private fun command(
         breedingResultId: UUID,
-        breedType: BreedType = BreedType.THOROUGHBRED,
         microchipNumber: String = "392140000000001",
-        breeder: String = "ノーザンファーム",
         registrationNumber: String = "2000104567",
     ): Command<RegisterBroughtInFoalCommand> =
         Command(
             RegisterBroughtInFoalCommand(
-                breedingResultId = breedingResultId,
-                sex = Sex.FEMALE,
-                coatColor = CoatColor.BAY,
-                breedType = breedType,
-                breeder = breeder,
+                registrationApplicationId = breedingResultId,
                 microchipNumber = microchipNumber,
                 dnaParentage = DnaParentageResult.CONSISTENT,
                 registrationNumber = registrationNumber,
@@ -94,11 +87,12 @@ class RegisterBroughtInFoalUseCaseTest {
                 every { save(worldId, any()) } answers { secondArg() }
             }
 
-        fun useCase() =
+        fun useCase(breed: BreedType = BreedType.THOROUGHBRED) =
             RegisterBroughtInFoalUseCase(
                 breedingResultRepository,
                 breedingRegistrationRepository,
                 bloodHorseRepository,
+                reviewedApplications(foalingDate, breed),
                 horseInspectionRepository,
             )
 
@@ -163,16 +157,6 @@ class RegisterBroughtInFoalUseCaseTest {
                 w.useCase()(actor, command(w.breedingResult.id.value, microchipNumber = "123"))
 
             assert(result.getError() == RegisterBroughtInFoalUseCaseError.InvalidMicrochipNumber)
-            w.assertNothingSaved()
-        }
-
-        @Test
-        fun `生産者名がブランクだと BlankBreeder を返す`() {
-            val w = Wiring()
-
-            val result = w.useCase()(actor, command(w.breedingResult.id.value, breeder = " "))
-
-            assert(result.getError() == RegisterBroughtInFoalUseCaseError.BlankBreeder)
             w.assertNothingSaved()
         }
     }
@@ -255,9 +239,9 @@ class RegisterBroughtInFoalUseCaseTest {
             val w = Wiring()
 
             val result =
-                w.useCase()(
+                w.useCase(BreedType.ARAB)(
                     actor,
-                    command(w.breedingResult.id.value, breedType = BreedType.ARAB),
+                    command(w.breedingResult.id.value),
                 )
 
             assert(

@@ -60,6 +60,15 @@ private constructor(
     val reason: ReviewReason,
 ) {
     companion object {
+        /** 保存済みの認定を復元する。後日の届出で義務者を再計算しない。 */
+        fun reconstitute(
+            breedingResultId: BreedingResultId,
+            liablePartyId: PartyId,
+            breach: BreedingReportBreach,
+            recognizedOn: LocalDate,
+            reason: ReviewReason,
+        ) = BreedingReportViolation(breedingResultId, liablePartyId, breach, recognizedOn, reason)
+
         /** ただし書きの適用も検討した上で、違反と判断した場合に限り呼び出す。 */
         fun recognize(
             result: BreedingResult,

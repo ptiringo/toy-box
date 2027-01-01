@@ -1,5 +1,11 @@
 package com.example.api.application.studbook.horse
 
+import com.example.api.application.studbook.party.RegisterPartyCommand
+import com.example.api.application.studbook.party.RegisterPartyUseCase
+import com.example.api.application.studbook.registration.ApplyForFoalRegistrationCommand
+import com.example.api.application.studbook.registration.ApplyForFoalRegistrationUseCase
+import com.example.api.application.studbook.registration.ReviewRefusalCommand
+import com.example.api.application.studbook.registration.ReviewRefusalUseCase
 import com.example.api.domain.shared.AccountId
 import com.example.api.domain.shared.Actor
 import com.example.api.domain.shared.Command
@@ -21,6 +27,7 @@ import com.example.api.domain.studbook.model.horse.bloodhorse.HorseName
 import com.example.api.domain.studbook.model.horse.bloodhorse.PedigreeRegistrationNumber
 import com.example.api.domain.studbook.model.horse.bloodhorse.Sex
 import com.example.api.domain.studbook.model.inspection.DnaParentageResult
+import com.example.api.domain.studbook.model.party.PartyKind
 import com.example.api.infrastructure.studbook.StudbookSeeder
 import com.example.api.infrastructure.studbook.breeding.BreedingRegistrationSpringDataRepository
 import com.example.api.infrastructure.studbook.horse.BloodHorseSpringDataRepository
@@ -54,6 +61,9 @@ import org.springframework.test.context.TestConstructor.AutowireMode
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @TestConstructor(autowireMode = AutowireMode.ALL)
 class RegisterHorseTransactionRollbackTest(
+    private val registerParty: RegisterPartyUseCase,
+    private val applyForFoal: ApplyForFoalRegistrationUseCase,
+    private val reviewRefusal: ReviewRefusalUseCase,
     private val registerFoal: RegisterFoalUseCase,
     private val breedingResults: BreedingResultRepository,
     private val registerImportedHorse: RegisterImportedHorseUseCase,
@@ -127,10 +137,34 @@ class RegisterHorseTransactionRollbackTest(
                 .recordFoaling(FoalingOutcome.LiveFoal(LocalDate.of(2025, 3, 1)))
                 .unwrap()
         breedingResults.save(worldId, result).unwrap()
+        val date = LocalDate.of(2025, 3, 1)
+        val party =
+            registerParty(actor, command(RegisterPartyCommand(PartyKind.INDIVIDUAL, "申込者")))
+                .unwrap()
+        val application =
+            applyForFoal(
+                    actor,
+                    command(
+                        ApplyForFoalRegistrationCommand(
+                            result.id.value,
+                            party.id.value,
+                            null,
+                            date,
+                            Sex.MALE,
+                            CoatColor.BAY,
+                            BreedType.THOROUGHBRED,
+                            date,
+                            "ノーザンファーム",
+                        ),
+                    ),
+                )
+                .unwrap()
+        reviewRefusal(actor, command(ReviewRefusalCommand(application.id.value, date, null, null)))
+            .unwrap()
         failingRepository.failOnSave = true
 
         assertThrows<DataAccessResourceFailureException> {
-            registerFoal(actor, command(domesticCommand(result.id)))
+            registerFoal(actor, command(domesticCommand(application.id.value)))
         }
 
         // 父・母の審査（seed 分の 2 行）は残り、ロールバックされた仔馬の審査は残らない
@@ -153,13 +187,9 @@ class RegisterHorseTransactionRollbackTest(
             registrationNumber = "2020900002",
         )
 
-    private fun domesticCommand(resultId: BreedingResultId) =
+    private fun domesticCommand(applicationId: UUID) =
         RegisterFoalCommand(
-            breedingResultId = resultId.value,
-            sex = Sex.MALE,
-            coatColor = CoatColor.BAY,
-            breedType = BreedType.THOROUGHBRED,
-            breeder = "ノーザンファーム",
+            registrationApplicationId = applicationId,
             microchipNumber = "392140000000003",
             dnaParentage = DnaParentageResult.CONSISTENT,
             registrationNumber = "2025100001",

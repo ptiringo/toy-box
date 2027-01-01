@@ -8,7 +8,7 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| id | uuid |  | false | [racing.jockey](racing.jockey.md) [studbook.breeding_registration](studbook.breeding_registration.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) [studbook.horse_inspection](studbook.horse_inspection.md) [studbook.covering_report](studbook.covering_report.md) [shared.idempotency_record](shared.idempotency_record.md) [studbook.party](studbook.party.md) [studbook.horse_ownership](studbook.horse_ownership.md) |  | 世界ID（外部採番の UUIDv7） |
+| id | uuid |  | false | [racing.jockey](racing.jockey.md) [studbook.breeding_registration](studbook.breeding_registration.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_result](studbook.breeding_result.md) [studbook.horse_inspection](studbook.horse_inspection.md) [studbook.covering_report](studbook.covering_report.md) [shared.idempotency_record](shared.idempotency_record.md) [studbook.party](studbook.party.md) [studbook.horse_ownership](studbook.horse_ownership.md) [studbook.breeding_report_violation](studbook.breeding_report_violation.md) [studbook.foal_registration_application](studbook.foal_registration_application.md) |  | 世界ID（外部採番の UUIDv7） |
 | account_id | uuid |  | false |  | [iam.account](iam.account.md) | 世界を所有するアカウントのID（削除時は配下の世界も消える） |
 | name | varchar(64) |  | false |  |  | プレイヤーが付けた世界の名前（同一アカウント内で一意） |
 | version | bigint |  | false |  |  | 楽観ロック兼 insert 判定用の version |
@@ -42,6 +42,8 @@ erDiagram
 "shared.idempotency_record" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
 "studbook.party" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
 "studbook.horse_ownership" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.breeding_report_violation" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.foal_registration_application" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
 "iam.world" }o--|| "iam.account" : "FOREIGN KEY (account_id) REFERENCES iam.account(id) ON DELETE CASCADE"
 
 "iam.world" {
@@ -152,6 +154,33 @@ erDiagram
   uuid owner_id FK
   date effective_on
   date reported_on
+}
+"studbook.breeding_report_violation" {
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid liable_party_id FK
+  text breach
+  date recognized_on
+  text recognition_reason
+}
+"studbook.foal_registration_application" {
+  uuid id
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid owner_id FK
+  uuid agent_id FK
+  uuid dam_owner_at_birth_id FK
+  date applied_on
+  text sex
+  text coat_color
+  text breed_type
+  date date_of_birth
+  text breeder
+  text review_type
+  date reviewed_on
+  uuid violation_result_id FK
+  text decision_reason
+  uuid blood_horse_id FK
 }
 "iam.account" {
   uuid id

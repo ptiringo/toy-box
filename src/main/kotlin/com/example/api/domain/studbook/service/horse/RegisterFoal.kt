@@ -13,6 +13,7 @@ import com.example.api.domain.studbook.model.inspection.HorseInspection
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.mapError
+import java.time.LocalDate
 
 /**
  * 生産産駒（生まれた仔馬）を血統登録し、軽種馬（[BloodHorse]）を誕生させる。
@@ -38,6 +39,7 @@ import com.github.michaelbull.result.mapError
  * @param foalIdentity 申請者が持ち込む仔馬自身の個体識別情報（生年月日を除く）
  * @param inspection 確定済みの個体識別・親子判定審査
  * @param registrationNumber 交付される血統登録番号
+ * @param dateOfBirth 申込書の生年月日。日をまたぐ双子の登録順は任意。
  * @param takenPositions この繁殖成績から登録済みの産駒が占めている枠（上位で永続化ポートから読んで渡す。#625）
  * @return 生成された [BloodHorse]、または前提条件違反を表す [RegisterFoalError]
  */
@@ -49,13 +51,14 @@ fun registerFoal(
     inspection: HorseInspection,
     registrationNumber: PedigreeRegistrationNumber,
     takenPositions: Set<FoalPosition>,
+    dateOfBirth: LocalDate? = null,
 ): Result<BloodHorse, RegisterFoalError> {
     val outcome = breedingResult.outcome
     return when {
         breedingResult.covering is Covering.Overseas -> Err(RegisterFoalError.NotDomesticCovering)
         outcome !is FoalingOutcome.LiveFoal -> Err(RegisterFoalError.NotLiveFoal(outcome))
         else -> {
-            val slot = allocateFoalSlot(breedingResult.id, outcome, takenPositions)
+            val slot = allocateFoalSlot(breedingResult.id, outcome, takenPositions, dateOfBirth)
             if (slot == null) {
                 Err(RegisterFoalError.FoalLimitReached(outcome.foalLimit))
             } else {
