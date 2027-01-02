@@ -68,5 +68,14 @@ private constructor(
     companion object {
         fun empty(horseId: BloodHorseId): HorseOwnershipHistory =
             HorseOwnershipHistory(horseId, emptyList())
+
+        /** DB から所有開始日順に取得した履歴を、届出順に依存せず復元する。 */
+        fun reconstitute(
+            horseId: BloodHorseId,
+            records: List<OwnershipRecord>,
+        ): HorseOwnershipHistory {
+            require(records.zipWithNext().all { (a, b) -> a.effectiveOn < b.effectiveOn })
+            return HorseOwnershipHistory(horseId, records.toList())
+        }
     }
 }

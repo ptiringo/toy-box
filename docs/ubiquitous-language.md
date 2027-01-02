@@ -58,6 +58,8 @@
 
 | 用語（英） | 和名 | 種別 | 定義 | 別名・禁止語 |
 | --- | --- | --- | --- | --- |
+| Party | 当事者 | 集約ルート | 一つの世界に登録した届出上の個人（`INDIVIDUAL`）または法人（`ORGANIZATION`）。 | 所有者や代理人は手続ごとの役割 |
+| PartyName | 氏名・名称 | 値オブジェクト | 個人の氏名または法人の名称。空白だけの記載は認めない。 | 同名でも同一人とは限らない |
 | PartyId | 当事者ID | 値オブジェクト | 届出上の個人・法人を識別する。所有者・報告義務者・登録申込者を同じ ID で照合する。 | 代理人や操作プレイヤーの ID で代用しない |
 | HorseOwnershipHistory | 馬の所有履歴 | 集約ルート | 登録馬ごとに届出上の所有関係を所有開始日順に保持する。対象馬の `BloodHorseId` で識別する。 | 管理者の転入・転出と所有者変更を区別する |
 | OwnershipRecord | 所有記録 | 値オブジェクト | 所有者、所有開始日（`effectiveOn`）、届出日（`reportedOn`）の組。最初に確認できた所有関係とその後の異動を表す。 | 届出が遅れても所有開始日は変わらない |
@@ -65,7 +67,8 @@
 [登録規程第8条の2](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=3) に従い、提出書類に基づく所有関係を扱う。
 [異動報告書](https://www.jairs.jp/contents/pdf/tennyutodoke.pdf) の異動年月日と届出日を分けて記録する。
 モデルでは、判明している記録のうち指定日以前で最後に所有を開始した者をその日の所有者とする。
-最初の記録より前は不明。同じ開始日に異なる記録があれば照合を求める。
+最初の記録より前は不明。確認済みの記録だけを追記し、同じ記録の再送では履歴を増やさない。
+同じ開始日に所有者や届出日が異なる記録があれば、上書きせず照合を求める。
 `reportedBy` で基準日までに届出のあった履歴に絞れる。申込時・違反認定時に記録した当事者は、後日の届出で書き換えない。
 
 #### 登録申込み（registration サブドメイン）
@@ -73,10 +76,10 @@
 | 用語（英） | 和名 | 種別 | 定義 | 別名・禁止語 |
 | --- | --- | --- | --- | --- |
 | FoalRegistrationForm | 産駒の血統登録申込書 | 値オブジェクト | 申込時の産駒の所有者、申込日、産駒の申告内容。代理申込みでは委任を確認した代理人も別に記録する。 | 申込者は所有者本人 |
-| FoalRegistrationApplication | 産駒の血統登録申込み | 集約ルート | 国内種付・持込馬の申込書、対象の繁殖成績、出生時の母馬所有者、拒否に関する判断を保持する。再申込みは別の `RegistrationApplicationId` を持つ。 | 申込みと登録成立は別の時点 |
+| FoalRegistrationApplication | 産駒の血統登録申込み | 集約ルート | 国内種付・持込馬の申込書、対象の繁殖成績、出生時の母馬所有者、拒否に関する判断を保持する。登録成立時は登録馬IDを記録する。同じ申込みの再送は同じ結果を返し、再申込みは別の `RegistrationApplicationId` を持つ。 | 申込みと登録成立は別の時点 |
 | ReportingObligor | 繁殖成績報告義務者の特定結果 | 値オブジェクト（sealed） | 種雌馬の年次成績について特定した当事者、または未確定の理由（母馬の不一致・履歴不足・所有者変更）。 | 未確定なら違反認定を保留する |
 | BreedingReportViolation | 繁殖成績報告義務違反の認定 | 値オブジェクト | 対象の年次成績、報告義務者、違反の区分、認定日と理由。5月末の期限違反と、成績確定後の報告の遅滞を区別する。 | `reportSubmittedLate` だけでは認定しない |
-| RefusalReview | 登録拒否事由の審査 | 値オブジェクト | 判断日までに認定された申込者本人の違反を、対象馬を問わず照合する。未判断、非該当、裁量判断済みを区別する。 | 非該当でも通常の登録審査は残る |
+| RefusalReview | 登録拒否事由の審査 | 値オブジェクト | 判断日までに認定された申込者本人の違反を、対象馬を問わず照合する。現在は最新の1件を判断の根拠として保存する。未判断、非該当、裁量判断済みを区別する。 | 非該当でも通常の登録審査は残る |
 | RefusalDecision | 登録拒否の裁量判断 | 値オブジェクト | 該当事由がある申込みを拒否するか、今回は拒否しないかの判断。どちらにも理由（`ReviewReason`）を付す。 | 登録成立後の取消しとは区別する |
 
 [登録規程第4条・第8条（pp.1–3）](https://www.jairs.jp/contents/pdf/tourokukitei.pdf#page=1) に従い、
@@ -146,7 +149,7 @@
 
 | 用語（関数） | 和名 | 定義 |
 | --- | --- | --- |
-| allocateFoalSlot | 登録枠の割り当て | 生産の繁殖成績から次に登録する産駒の枠を割り当てる。双子なら `PRIMARY` → `TWIN`、そうでなければ `PRIMARY` のみで、空きがなければ割り当てない（[ADR-0092](adr/0092-twin-live-foals-and-foal-slots.md)）。 |
+| allocateFoalSlot | 登録枠の割り当て | 生産の繁殖成績から次に登録する産駒の枠を割り当てる。申込書の生年月日と分娩日が一致する空き枠だけを使う。同日生まれの双子は `PRIMARY` → `TWIN` の順で割り当てる（[ADR-0092](adr/0092-twin-live-foals-and-foal-slots.md)）。 |
 | registerFoal | 生産産駒を登録する | 生産（`LiveFoal`）を起点に、父母を解決して `BloodHorse.create` へ接続する。 |
 
 ### racing コンテキスト（競馬・JRA）
@@ -221,7 +224,11 @@ graph LR
   Covering -->|stallionId| BloodHorse
   BreedingResult -->|covering| Covering
   BloodHorse -->|sireId / damId| BloodHorse
-  LiveFoal["FoalingOutcome.LiveFoal"] -.->|registerFoal / registerBroughtInFoal| BloodHorse
+  BreedingResult -->|分娩日と申告内容を照合| FoalRegistrationApplication
+  FoalRegistrationApplication -->|申込者| Party
+  BreedingReportViolation -->|報告義務者| Party
+  FoalRegistrationApplication -.->|判断の根拠| BreedingReportViolation
+  FoalRegistrationApplication -.->|非該当・不拒否かつ通常審査成立| BloodHorse
 ```
 
 ---
@@ -299,6 +306,7 @@ graph LR
 | FoalRegistrationApplication | 集約ルート | domain.studbook.model.registration |
 | HorseInspection | 集約ルート | domain.studbook.model.inspection |
 | HorseOwnershipHistory | 集約ルート | domain.studbook.model.ownership |
+| Party | 集約ルート | domain.studbook.model.party |
 | BloodHorseId | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | BreedType | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | Breeder | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
@@ -353,6 +361,7 @@ graph LR
 | ParentageDetermination.ByOverseasInstitution | 値オブジェクト | domain.studbook.model.inspection |
 | ParentageDetermination.NotApplicable | 値オブジェクト | domain.studbook.model.inspection |
 | PartyId | 値オブジェクト | domain.studbook.model.party |
+| PartyName | 値オブジェクト | domain.studbook.model.party |
 | PedigreeRegistrationNumber | 値オブジェクト | domain.studbook.model.horse.bloodhorse |
 | RegistrationApplicationId | 値オブジェクト | domain.studbook.model.registration |
 | ReviewReason | 値オブジェクト | domain.studbook.model.registration |
@@ -365,7 +374,10 @@ graph LR
 | BreedingRegistrationRepository | リポジトリポート | domain.studbook.model.breeding |
 | BreedingResultRepository | リポジトリポート | domain.studbook.model.breeding |
 | CoveringReportRepository | リポジトリポート | domain.studbook.model.breeding |
+| FoalRegistrationApplicationRepository | リポジトリポート | domain.studbook.model.registration |
 | HorseInspectionRepository | リポジトリポート | domain.studbook.model.inspection |
+| HorseOwnershipHistoryRepository | リポジトリポート | domain.studbook.model.ownership |
+| PartyRepository | リポジトリポート | domain.studbook.model.party |
 | HorseNamed | ドメインイベント | domain.studbook.model.horse.bloodhorse |
 | allocateFoalSlot | ドメインサービス | domain.studbook.service.horse |
 | ensureBreedingRegistrationNumberAvailable | ドメインサービス | domain.studbook.service.breeding |

@@ -13,6 +13,10 @@
 | [iam.account](iam.account.md) | 3 | この API の利用者アカウント（IdP の subject に世界を結びつける） | BASE TABLE |
 | [iam.world](iam.world.md) | 4 | プレイヤーごとの世界（セーブデータ）。全ドメインのデータはいずれかの世界に属する | BASE TABLE |
 | [shared.idempotency_record](shared.idempotency_record.md) | 5 | 再送を識別する冪等キーの記録（Idempotency-Key ヘッダ） | BASE TABLE |
+| [studbook.party](studbook.party.md) | 5 | 軽種馬登録の届出上の当事者（個人・法人） | BASE TABLE |
+| [studbook.horse_ownership](studbook.horse_ownership.md) | 5 | 登録馬の確認済み所有履歴（所有開始日ごとに追記） | BASE TABLE |
+| [studbook.breeding_report_violation](studbook.breeding_report_violation.md) | 6 | 第25条の繁殖成績報告義務違反の認定 | BASE TABLE |
+| [studbook.foal_registration_application](studbook.foal_registration_application.md) | 17 | 産駒の血統登録申込みと第29条第2項の判断 | BASE TABLE |
 
 ## Stored procedures and functions
 
@@ -41,6 +45,20 @@ erDiagram
 "studbook.covering_report" }o--|| "studbook.breeding_registration" : "FOREIGN KEY (world_id, stallion_breeding_registration_id) REFERENCES studbook.breeding_registration(world_id, id)"
 "iam.world" }o--|| "iam.account" : "FOREIGN KEY (account_id) REFERENCES iam.account(id) ON DELETE CASCADE"
 "shared.idempotency_record" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.party" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.horse_ownership" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.horse_ownership" }o--|| "studbook.blood_horse" : "FOREIGN KEY (world_id, blood_horse_id) REFERENCES studbook.blood_horse(world_id, id)"
+"studbook.horse_ownership" }o--|| "studbook.party" : "FOREIGN KEY (world_id, owner_id) REFERENCES studbook.party(world_id, id)"
+"studbook.breeding_report_violation" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.breeding_report_violation" |o--|| "studbook.breeding_result" : "FOREIGN KEY (world_id, breeding_result_id) REFERENCES studbook.breeding_result(world_id, id)"
+"studbook.breeding_report_violation" }o--|| "studbook.party" : "FOREIGN KEY (world_id, liable_party_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
+"studbook.foal_registration_application" |o--o| "studbook.blood_horse" : "FOREIGN KEY (world_id, blood_horse_id) REFERENCES studbook.blood_horse(world_id, id)"
+"studbook.foal_registration_application" }o--|| "studbook.breeding_result" : "FOREIGN KEY (world_id, breeding_result_id) REFERENCES studbook.breeding_result(world_id, id)"
+"studbook.foal_registration_application" }o--o| "studbook.party" : "FOREIGN KEY (world_id, agent_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--o| "studbook.party" : "FOREIGN KEY (world_id, dam_owner_at_birth_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--|| "studbook.party" : "FOREIGN KEY (world_id, owner_id) REFERENCES studbook.party(world_id, id)"
+"studbook.foal_registration_application" }o--o| "studbook.breeding_report_violation" : "FOREIGN KEY (world_id, violation_result_id, owner_id) REFERENCES studbook.breeding_report_violation(world_id, breeding_result_id, liable_party_id)"
 
 "racing.jockey" {
   uuid id
@@ -141,6 +159,47 @@ erDiagram
   varchar_64_ request_fingerprint
   uuid resource_id
   timestamp_with_time_zone created_at
+}
+"studbook.party" {
+  uuid id
+  uuid world_id FK
+  text kind
+  text name
+  bigint version
+}
+"studbook.horse_ownership" {
+  uuid world_id FK
+  uuid blood_horse_id FK
+  uuid owner_id FK
+  date effective_on
+  date reported_on
+}
+"studbook.breeding_report_violation" {
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid liable_party_id FK
+  text breach
+  date recognized_on
+  text recognition_reason
+}
+"studbook.foal_registration_application" {
+  uuid id
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid owner_id FK
+  uuid agent_id FK
+  uuid dam_owner_at_birth_id FK
+  date applied_on
+  text sex
+  text coat_color
+  text breed_type
+  date date_of_birth
+  text breeder
+  text review_type
+  date reviewed_on
+  uuid violation_result_id FK
+  text decision_reason
+  uuid blood_horse_id FK
 }
 ```
 

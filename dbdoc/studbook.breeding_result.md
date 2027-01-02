@@ -8,7 +8,7 @@
 
 | Name | Type | Default | Nullable | Children | Parents | Comment |
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
-| id | uuid |  | false | [studbook.blood_horse](studbook.blood_horse.md) |  | 識別子（外部採番の UUIDv7） |
+| id | uuid |  | false | [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_report_violation](studbook.breeding_report_violation.md) [studbook.foal_registration_application](studbook.foal_registration_application.md) |  | 識別子（外部採番の UUIDv7） |
 | breeding_registration_id | uuid |  | false |  | [studbook.breeding_registration](studbook.breeding_registration.md) | 対象の繁殖登録 ID |
 | breeding_year | integer |  | false |  |  | 繁殖年（java.time.Year の int 値） |
 | covering_stallion_id | uuid |  | true |  | [studbook.blood_horse](studbook.blood_horse.md) | 種付種牡馬 ID（国内種付のみ。それ以外は NULL） |
@@ -19,7 +19,7 @@
 | outcome_foaling_date | date |  | true |  |  | 分娩日（生産 LIVE_FOAL のときのみ） |
 | version | bigint |  | false |  |  | 楽観ロック用バージョン（新規判定の NULL はエンティティ側のみ。保存済み行は常に非 NULL） |
 | report_submitted_on | date |  | true |  |  | 繁殖成績報告書（様式第14号）の提出日（未提出は NULL） |
-| world_id | uuid |  | false | [studbook.blood_horse](studbook.blood_horse.md) | [iam.world](iam.world.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_registration](studbook.breeding_registration.md) | この行が属する世界（セーブデータ）のID |
+| world_id | uuid |  | false | [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_report_violation](studbook.breeding_report_violation.md) [studbook.foal_registration_application](studbook.foal_registration_application.md) | [iam.world](iam.world.md) [studbook.blood_horse](studbook.blood_horse.md) [studbook.breeding_registration](studbook.breeding_registration.md) | この行が属する世界（セーブデータ）のID |
 | covering_type | varchar(16) |  | true |  |  | 種付の判別子（DOMESTIC=国内種付/OVERSEAS=海外種付。種付なしは NULL） |
 | covering_foreign_sire_name | varchar(255) |  | true |  |  | 外国種牡馬の馬名（海外種付のみ） |
 | covering_foreign_sire_stud_book_country | varchar(255) |  | true |  |  | 外国種牡馬を登録している血統登録機関の国（海外種付のみ） |
@@ -67,6 +67,8 @@
 erDiagram
 
 "studbook.blood_horse" }o--o| "studbook.breeding_result" : "FOREIGN KEY (world_id, bred_from_breeding_result_id) REFERENCES studbook.breeding_result(world_id, id)"
+"studbook.breeding_report_violation" |o--|| "studbook.breeding_result" : "FOREIGN KEY (world_id, breeding_result_id) REFERENCES studbook.breeding_result(world_id, id)"
+"studbook.foal_registration_application" }o--|| "studbook.breeding_result" : "FOREIGN KEY (world_id, breeding_result_id) REFERENCES studbook.breeding_result(world_id, id)"
 "studbook.breeding_result" }o--|| "studbook.breeding_registration" : "FOREIGN KEY (world_id, breeding_registration_id) REFERENCES studbook.breeding_registration(world_id, id)"
 "studbook.breeding_result" }o--o| "studbook.blood_horse" : "FOREIGN KEY (world_id, covering_stallion_id) REFERENCES studbook.blood_horse(world_id, id)"
 "studbook.breeding_result" }o--|| "iam.world" : "FOREIGN KEY (world_id) REFERENCES iam.world(id) ON DELETE CASCADE"
@@ -116,6 +118,33 @@ erDiagram
   varchar_32_ foreign_sire_coat_color
   uuid bred_from_breeding_result_id FK
   varchar_16_ bred_from_position
+}
+"studbook.breeding_report_violation" {
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid liable_party_id FK
+  text breach
+  date recognized_on
+  text recognition_reason
+}
+"studbook.foal_registration_application" {
+  uuid id
+  uuid world_id FK
+  uuid breeding_result_id FK
+  uuid owner_id FK
+  uuid agent_id FK
+  uuid dam_owner_at_birth_id FK
+  date applied_on
+  text sex
+  text coat_color
+  text breed_type
+  date date_of_birth
+  text breeder
+  text review_type
+  date reviewed_on
+  uuid violation_result_id FK
+  text decision_reason
+  uuid blood_horse_id FK
 }
 "studbook.breeding_registration" {
   uuid id
