@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Markdown が張る相対リンクの切れを検査する（#806）。
+# Markdown が張る相対リンク・リポジトリ root 基準リンクの切れを検査する（#806 / #828）。
 #
 # #776 で指示ファイルをリンク委譲型（詳細を再掲せず出所へのリンクで辿らせる形）へ再構成したため、
 # リンクが切れると情報がどこにも無い状態になる。主要因は ADR の連番繰り下げ（#597 / #712 の実績）と
 # .claude/rules/ の分割・改名で、どちらも静かに壊れて CI は何も言わなかった。
 #
-# 検査するのは相対リンクの実在だけで、外部 URL とアンカー（#見出し）は見ない。外部 URL は
+# 検査するのはリポジトリ内リンクの実在だけで、外部 URL とアンカー（#見出し）は見ない。外部 URL は
 # ネットワークに出るためレート制限・flaky・オフライン実行の問題が付き、相対リンクのアンカーは
 # 導入時点の実測で 0 本だったため守る対象が無い。
 #
@@ -44,7 +44,7 @@ while IFS= read -r file; do
   while IFS="$(printf '\t')" read -r lineno link; do
     [ -n "$link" ] || continue
 
-    # 外部 URL と純アンカーは対象外（相対リンクの切れだけを見る）。
+    # 外部 URL と純アンカーは対象外（リポジトリ内リンクの切れだけを見る）。
     case "$link" in
       http://* | https://* | mailto:* | \#*) continue ;;
     esac
@@ -53,8 +53,14 @@ while IFS= read -r file; do
     path=${link%%#*}
     [ -n "$path" ] || continue
 
+    # / から始まるリンクはリポジトリ root 基準、それ以外はリンク元のディレクトリ基準。
+    case "$path" in
+      /*) target=".$path" ;;
+      *) target="$dir/$path" ;;
+    esac
+
     # ディレクトリへのリンク（例: ../docs/adr/）が実在するので -f ではなく -e で見る。
-    if [ ! -e "$dir/$path" ]; then
+    if [ ! -e "$target" ]; then
       echo "NG: $file:$lineno リンク先がありません: $link" >&2
       status=1
     fi
