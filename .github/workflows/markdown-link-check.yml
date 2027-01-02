@@ -16,6 +16,7 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-markdown-links.sh"
+      - "scripts/test-check-markdown-links.sh"
       # ワークフロー自身を変更した PR でも走らせる（#819。無いと、その変更を CI で確かめられない）。
       - ".github/workflows/markdown-link-check.yml"
   push:
@@ -23,6 +24,7 @@ on:
     paths:
       - "**/*.md"
       - "scripts/check-markdown-links.sh"
+      - "scripts/test-check-markdown-links.sh"
       - ".github/workflows/markdown-link-check.yml"
   workflow_dispatch:
 
@@ -41,5 +43,8 @@ jobs:
           persist-credentials: false
 
       # 素の bash だけで動くのでツールのインストールは要らない（mise のセットアップも不要）。
+      - name: Markdown link check regression tests
+        run: scripts/test-check-markdown-links.sh
+
       - name: Markdown relative link check
         run: scripts/check-markdown-links.sh
