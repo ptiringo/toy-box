@@ -65,9 +65,29 @@ while IFS= read -r file; do
       status=1
     fi
   done < <(awk '
-    /^[[:space:]]*```/ { fence = !fence; next }
-    fence { next }
     {
+      # CommonMark 4.5: 閉じるのは同じ記号で開き以上の長さ、かつ後続が空白だけの行。
+      # リスト内のインデントを許す既存の近似は維持する（コンテナ構文の解析は行わない）。
+      candidate = $0
+      sub(/^[[:space:]]*/, "", candidate)
+      if (match(candidate, /^(```+|~~~+)/)) {
+        marker = substr(candidate, 1, 1)
+        marker_length = RLENGTH
+        rest = substr(candidate, RLENGTH + 1)
+        if (fence_length) {
+          if (marker == fence_marker && marker_length >= fence_length && rest ~ /^[[:space:]]*$/) {
+            fence_length = 0
+          }
+          next
+        }
+        # バッククォートを含む info string は開きフェンスではない。
+        if (marker != "`" || rest !~ /`/) {
+          fence_marker = marker
+          fence_length = marker_length
+          next
+        }
+      }
+      if (fence_length) { next }
       line = $0
       gsub(/`[^`]*`/, "", line)
       while (match(line, /\]\([^)]+\)/)) {

@@ -62,6 +62,53 @@ assert_check '壊れた root 基準リンク' 1 'NG: docs/sub/valid.md:1 リン�
 printf '[missing](../missing.md)\n' > docs/sub/valid.md
 assert_check '壊れた相対リンク' 1 'NG: docs/sub/valid.md:1 リンク先がありません: ../missing.md'
 
+# #828: チルダフェンス内のリンクと、異なる記号では閉じないこと。
+cat > docs/sub/valid.md <<'EOF'
+~~~~md
+[tilde](/missing-tilde.md)
+~~~
+[short tilde](/missing-short-tilde.md)
+```
+[still tilde](/missing-tilde-after-backtick.md)
+~~~~~
+[outside](/root.md)
+EOF
+assert_check 'チルダフェンスの正常系' 0 ''
+printf '[outside](/missing-after-tilde.md)\n' >> docs/sub/valid.md
+assert_check 'チルダフェンス後のリンク切れ' 1 'NG: docs/sub/valid.md:9 リンク先がありません: /missing-after-tilde.md'
+
+# 長さの足りない閉じ候補・異種記号・後続に文字がある行はフェンスの中身。
+cat > docs/sub/valid.md <<'EOF'
+````md
+```
+[short fence](/missing-short-fence.md)
+~~~~
+[other marker](/missing-other-marker.md)
+```` example
+[closing suffix](/missing-closing-suffix.md)
+`````
+[outside](/root.md)
+EOF
+assert_check '長いバッククォートフェンスの正常系' 0 ''
+printf '[outside](/missing-after-long.md)\n' >> docs/sub/valid.md
+assert_check '長いバッククォートフェンス後のリンク切れ' 1 'NG: docs/sub/valid.md:10 リンク先がありません: /missing-after-long.md'
+
+# #828: 短い閉じ候補で開閉をトグルすると、本当の閉じの後ろを誤って捨てる（偽陰性）。
+cat > docs/sub/valid.md <<'EOF'
+````md
+```
+````
+[outside](/missing-after-short.md)
+EOF
+assert_check '短いフェンスを閉じと誤認しない' 1 'NG: docs/sub/valid.md:4 リンク先がありません: /missing-after-short.md'
+
+# バッククォートを含む info string を開きと誤認してリンクを捨てない。
+cat > docs/sub/valid.md <<'EOF'
+```inline```
+[outside](/missing-after-inline.md)
+EOF
+assert_check '行頭のインラインコードはフェンスではない' 1 'NG: docs/sub/valid.md:2 リンク先がありません: /missing-after-inline.md'
+
 printf '[root](/root.md)\n' > docs/sub/valid.md
 printf '[root](/root.md)\n' > docs/sub/日本語.md
 git add -f -- docs/sub/日本語.md
