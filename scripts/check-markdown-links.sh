@@ -45,8 +45,10 @@ while IFS= read -r file; do
     [ -n "$link" ] || continue
 
     # 外部 URL と純アンカーは対象外（リポジトリ内リンクの切れだけを見る）。
+    # スキームは明示列挙する（任意の `name:` を除外すると相対ファイル名まで見逃す）。
+    # スキーム名と同じ名前のローカルパスは ./ または ../ 等で明示する。
     case "$link" in
-      http://* | https://* | mailto:* | \#*) continue ;;
+      http://* | https://* | mailto:* | [Tt][Ee][Ll]:* | [Vv][Ss][Cc][Oo][Dd][Ee]://* | \#*) continue ;;
     esac
 
     # アンカーは剥がして実体だけを見る。
@@ -90,9 +92,18 @@ while IFS= read -r file; do
       if (fence_length) { next }
       line = $0
       gsub(/`[^`]*`/, "", line)
-      while (match(line, /\]\([^)]+\)/)) {
-        printf "%d\t%s\n", FNR, substr(line, RSTART + 2, RLENGTH - 3)
+      # 単一行の簡単なタイトル（CommonMark 6.3）を含むリンクも扱う。
+      # タイトル中の閉じ括弧とリンク全体の閉じ括弧を区別する。
+      # 入れ子の括弧・エスケープ・複数行・<...> は解析しない。
+      while (match(line, /\]\([^[:space:]()]+[[:space:]]+("[^"]*"|\047[^\047]*\047|\([^()]*\))[[:space:]]*\)|\]\([^)]+\)/)) {
+        link = substr(line, RSTART + 2, RLENGTH - 3)
         line = substr(line, RSTART + RLENGTH)
+        # 空白を含まないパスに正しく閉じたタイトルが続く場合だけ落とす。
+        # 不正・未対応の構文は従来の実在検査に渡し、無条件の切り捨てで緑にしない。
+        if (link ~ /^[^[:space:]()]+[[:space:]]+("[^"]*"|\047[^\047]*\047|\([^()]*\))[[:space:]]*$/) {
+          sub(/[[:space:]].*$/, "", link)
+        }
+        printf "%d\t%s\n", FNR, link
       }
     }
   ' "$file")

@@ -19,6 +19,8 @@ git config core.quotePath true
 # 実在する root / 相対リンク先、および偽陰性を再現する同名のサブディレクトリ内ファイル。
 printf '# root\n' > root.md
 printf '# target\n' > docs/target.md
+printf '# colon path\n' > docs/sub/custom:existing.md
+printf '# space path\n' > 'docs/sub/space path.md'
 printf '# 同名ファイル\n' > docs/sub/shadow.md
 printf '# directory\n' > docs/adr/index.md
 
@@ -61,6 +63,53 @@ assert_check '壊れた root 基準リンク' 1 'NG: docs/sub/valid.md:1 リン�
 
 printf '[missing](../missing.md)\n' > docs/sub/valid.md
 assert_check '壊れた相対リンク' 1 'NG: docs/sub/valid.md:1 リンク先がありません: ../missing.md'
+
+# #828: タイトル付きの実在リンク（ダブル/シングル引用符・括弧）とアンカー。
+cat > docs/sub/valid.md <<'EOF'
+[root](/root.md "root title")
+[relative](../target.md 'relative title')
+[anchor](/root.md#heading (anchor title))
+[double](/root.md "title") [single](../target.md 'title') [paren](/root.md (title))
+[spaces](/root.md "title"   )
+[colon](./custom:existing.md "local")
+[legacy space](space path.md)
+[empty title](/root.md "")
+[quoted parens](/root.md "title (example)") [following](/root.md)
+EOF
+assert_check 'タイトル付き実在リンク' 0 ''
+
+cat > docs/sub/valid.md <<'EOF'
+[missing](/missing-title.md "title")
+[missing](../missing-single.md 'title')
+[missing](/missing-paren.md (title)) [also missing](/missing-following.md)
+EOF
+assert_check 'タイトル付きリンク切れと後続リンク' 1 'NG: docs/sub/valid.md:1 リンク先がありません: /missing-title.md
+NG: docs/sub/valid.md:2 リンク先がありません: ../missing-single.md
+NG: docs/sub/valid.md:3 リンク先がありません: /missing-paren.md
+NG: docs/sub/valid.md:3 リンク先がありません: /missing-following.md'
+
+# タイトルに見える末尾が不正なら、既存のパスがあっても黙って除去しない。
+printf '%s\n' '[malformed](/root.md "unclosed)' '[not title](/root.md extra)' '[malformed](/root.md "title" garbage)' > docs/sub/valid.md
+assert_check '不正なタイトルを無条件に除去しない' 1 'NG: docs/sub/valid.md:1 リンク先がありません: /root.md "unclosed
+NG: docs/sub/valid.md:2 リンク先がありません: /root.md extra
+NG: docs/sub/valid.md:3 リンク先がありません: /root.md "title" garbage'
+
+# #828: 明示した外部スキームだけ除外。外部への通信は一切行わない。
+cat > docs/sub/valid.md <<'EOF'
+[tel](tel:+81123456789)
+[editor](vscode://file/example.invalid/missing)
+[upper](TEL:+81123456789 "phone")
+[editor](VSCode://file/example.invalid/missing)
+EOF
+assert_check '追加した外部スキーム' 0 ''
+cat > docs/sub/valid.md <<'EOF'
+[relative colon](custom:missing.md)
+[explicit local](./tel:missing.md)
+[windows style](C:/missing.md)
+EOF
+assert_check '任意スキームやローカルコロン名は除外しない' 1 'NG: docs/sub/valid.md:1 リンク先がありません: custom:missing.md
+NG: docs/sub/valid.md:2 リンク先がありません: ./tel:missing.md
+NG: docs/sub/valid.md:3 リンク先がありません: C:/missing.md'
 
 # #828: チルダフェンス内のリンクと、異なる記号では閉じないこと。
 cat > docs/sub/valid.md <<'EOF'
