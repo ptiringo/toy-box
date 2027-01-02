@@ -11,7 +11,7 @@ name: OpenAPI Lint
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "src/main/**"
       - "config/vacuum/**"
       - "build.gradle.kts"
@@ -22,15 +22,7 @@ on:
       - ".github/workflows/openapi-lint.yml"
   push:
     branches: [main]
-    paths:
-      - "src/main/**"
-      - "config/vacuum/**"
-      - "build.gradle.kts"
-      - "gradle/**"
-      - "compose.yaml"
-      - "mise.toml"
-      - "mise.lock"
-      - ".github/workflows/openapi-lint.yml"
+    paths: *trigger_paths
   workflow_dispatch:
 
 jobs:

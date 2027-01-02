@@ -8,7 +8,7 @@ name: Terraform Check
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "infra/**"
       # ワークフロー自身を変更した PR でも走らせる（#819。無いと、その変更を CI で確かめられない）。
       - ".github/workflows/terraform-check.yml"
@@ -17,11 +17,7 @@ on:
       - "mise.lock"
   push:
     branches: [main]
-    paths:
-      - "infra/**"
-      - ".github/workflows/terraform-check.yml"
-      - "mise.toml"
-      - "mise.lock"
+    paths: *trigger_paths
   workflow_dispatch:
 
 defaults:

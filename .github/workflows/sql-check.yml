@@ -8,7 +8,7 @@ name: SQL Check
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "src/main/resources/db/migration/**"
       - ".sqlfluff"
       - ".squawk.toml"
@@ -20,14 +20,7 @@ on:
       - "mise.lock"
   push:
     branches: [main]
-    paths:
-      - "src/main/resources/db/migration/**"
-      - ".sqlfluff"
-      - ".squawk.toml"
-      - "scripts/check-migration-validate-separation.sh"
-      - ".github/workflows/sql-check.yml"
-      - "mise.toml"
-      - "mise.lock"
+    paths: *trigger_paths
   workflow_dispatch:
 
 jobs:

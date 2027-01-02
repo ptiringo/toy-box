@@ -8,7 +8,7 @@ name: dprint Check
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "**/*.toml"
       - "**/*.json"
       - "**/*.jsonc"
@@ -17,13 +17,7 @@ on:
       - "dprint.json"
   push:
     branches: [main]
-    paths:
-      - "**/*.toml"
-      - "**/*.json"
-      - "**/*.jsonc"
-      - "**/*.yml"
-      - "**/*.yaml"
-      - "dprint.json"
+    paths: *trigger_paths
   workflow_dispatch:
 
 jobs:
