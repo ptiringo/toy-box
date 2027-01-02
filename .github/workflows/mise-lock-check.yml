@@ -32,6 +32,7 @@ on:
       # mise exec の検査（#917）は全ワークフローを対象にするため、どれが変わっても走らせる。
       - ".github/workflows/**"
       - "scripts/check-workflow-mise-exec.sh"
+      - "scripts/test-check-workflow-mise-exec.sh"
   workflow_dispatch:
 
 jobs:
@@ -67,5 +68,8 @@ jobs:
 
       # このジョブも素の bash だけで動く。ここで mise をセットアップすると、検査する当の
       # 「install_args で絞る」構図を自分でも抱えることになるので、入れない。
+      - name: Workflow mise exec check regression tests
+        run: scripts/test-check-workflow-mise-exec.sh
+
       - name: Workflow mise exec check
         run: scripts/check-workflow-mise-exec.sh

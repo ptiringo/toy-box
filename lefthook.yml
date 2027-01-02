@@ -53,7 +53,7 @@ pre-commit:
       run: mise exec -- zizmor --offline --quiet .github/workflows/
       tags: security
 
-    # CI ワークフローが mise exec 経由でツールを呼んでいないかの検査（#917）。
+    # CI ワークフローが mise exec / mise run 経由でツールを呼んでいないかの検査（#917 / #929）。
     # mise-action は install 先の bin を PATH に足すので直接呼べる。mise exec を挟むと config 上の
     # 全ツールを解決・install してしまい、install_args の絞り込み（#464）が後段で崩れる。
     # 構文もセキュリティも壊れていないので actionlint / zizmor は検出しない。
@@ -62,7 +62,8 @@ pre-commit:
     # 検査対象はワークフロー全件なので {staged_files} は渡さない（glob は発火の条件だけを絞る役。
     # adr-numbering / mise-lock-platforms と同じ形）。素の bash なのでコミットは実質重くならない。
     # 発火の範囲は CI（.github/workflows/mise-lock-check.yml の paths）に合わせている。片方を変えたら
-    # もう片方も直す（対応は機械検査していない。#920）。CI は `.github/workflows/**` で拡張子を
+    # もう片方も直す（対応は機械検査していない。#920）。ただし回帰テスト自体の変更は CI だけで検証する。
+    # CI は `.github/workflows/**` で拡張子を
     # 問わないが、ここは .yml / .yaml だけに絞っている（ワークフローとして読まれるのはこの 2 つ）。
     workflow-mise-exec:
       glob:
