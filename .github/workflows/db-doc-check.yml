@@ -64,7 +64,7 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Install mise
-        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         # MISE_ENV=ci はジョブの env で与える（理由は上の env ブロックのコメント）。
         with:
           # このジョブが使うツールだけを入れる（#464。バージョンの出所は mise.toml）。
