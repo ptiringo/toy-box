@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Markdown リンク検査の回帰テスト（#829）。
+# 正常系と意図的に壊したリンクを一時 git リポジトリで検査し、終了コードと診断を照合する。
+# 実リポジトリには違反 fixture を置かない。追加ツール不要、macOS 標準の bash 3.2 互換。
+set -euo pipefail
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
+checker="${script_dir}/check-markdown-links.sh"
+fixture_dir=$(mktemp -d "${TMPDIR:-/tmp}/toybox-markdown-links.XXXXXX")
+trap 'rm -rf -- "${fixture_dir}"' EXIT
+
+# 呼び出し元の git 環境が一時リポジトリの index / work tree に影響しないようにする。
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX
+mkdir -p "${fixture_dir}/repo/docs/sub" "${fixture_dir}/repo/docs/adr"
+cd "${fixture_dir}/repo"
+git init -q --template=
+git config core.quotePath true
+
+# 実在する root / 相対リンク先、および偽陰性を再現する同名のサブディレクトリ内ファイル。
+printf '# root\n' > root.md
+printf '# target\n' > docs/target.md
+printf '# 同名ファイル\n' > docs/sub/shadow.md
+printf '# directory\n' > docs/adr/index.md
+
+cat > docs/sub/valid.md <<'EOF'
+[root](/root.md)
+[relative](../target.md)
+[directory](/docs/adr/)
+[root anchor](/root.md#heading)
+[relative anchor](../target.md#heading)
+[external](https://example.invalid/missing)
+[http](http://example.invalid/missing)
+[email](mailto:nobody@example.invalid)
+[anchor](#heading)
+`[inline](/missing-inline.md)`
+```md
+[fenced](/missing-fenced.md)
+```
+EOF
+git add -f -- root.md docs
+# 未追跡の .md は検査対象に入らない。
+printf '[untracked](/missing-untracked.md)\n' > docs/sub/untracked.md
+
+assert_check() {
+  local label="$1" expected_status="$2" expected_output="$3"
+  local actual_status=0 actual_output
+  actual_output=$("${checker}" 2>&1) || actual_status=$?
+  if [ "${actual_status}" -ne "${expected_status}" ] || [ "${actual_output}" != "${expected_output}" ]; then
+    printf 'FAIL: %s (expected exit=%s, actual exit=%s)\n' "${label}" "${expected_status}" "${actual_status}" >&2
+    printf 'expected output: %s\nactual output: %s\n' "${expected_output}" "${actual_output}" >&2
+    exit 1
+  fi
+  printf 'PASS: %s\n' "${label}"
+}
+
+assert_check '実在リンク、除外対象、未追跡ファイル' 0 ''
+
+# #828: root にないリンクを、リンク元ディレクトリの同名ファイルで成功扱いにしない。
+printf '[missing](/shadow.md)\n' > docs/sub/valid.md
+assert_check '壊れた root 基準リンク' 1 'NG: docs/sub/valid.md:1 リンク先がありません: /shadow.md'
+
+printf '[missing](../missing.md)\n' > docs/sub/valid.md
+assert_check '壊れた相対リンク' 1 'NG: docs/sub/valid.md:1 リンク先がありません: ../missing.md'
+
+printf '[root](/root.md)\n' > docs/sub/valid.md
+printf '[root](/root.md)\n' > docs/sub/日本語.md
+git add -f -- docs/sub/日本語.md
+assert_check '日本語ファイル名の正常系' 0 ''
+cd docs/sub
+assert_check 'サブディレクトリを起点に実行' 0 ''
+printf '[missing](/missing-japanese.md)\n' > 日本語.md
+assert_check '日本語ファイル名も検査する' 1 'NG: docs/sub/日本語.md:1 リンク先がありません: /missing-japanese.md'
