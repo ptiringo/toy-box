@@ -9,7 +9,7 @@ name: DB Doc Check
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "src/main/resources/db/migration/**"
       - ".tbls.yml"
       - "dbdoc/**"
@@ -23,15 +23,7 @@ on:
       - ".github/workflows/db-doc-check.yml"
   push:
     branches: [main]
-    paths:
-      - "src/main/resources/db/migration/**"
-      - ".tbls.yml"
-      - "dbdoc/**"
-      - "src/dbdoc/**"
-      - "build.gradle.kts"
-      - "mise.toml"
-      - "mise.lock"
-      - ".github/workflows/db-doc-check.yml"
+    paths: *trigger_paths
   workflow_dispatch:
 
 jobs:

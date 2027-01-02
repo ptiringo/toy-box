@@ -13,7 +13,7 @@ name: Markdown Link Check
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "**/*.md"
       - "scripts/check-markdown-links.sh"
       - "scripts/test-check-markdown-links.sh"
@@ -21,11 +21,7 @@ on:
       - ".github/workflows/markdown-link-check.yml"
   push:
     branches: [main]
-    paths:
-      - "**/*.md"
-      - "scripts/check-markdown-links.sh"
-      - "scripts/test-check-markdown-links.sh"
-      - ".github/workflows/markdown-link-check.yml"
+    paths: *trigger_paths
   workflow_dispatch:
 
 jobs:

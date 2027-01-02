@@ -9,7 +9,7 @@ name: frontend
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
+    paths: &trigger_paths
       - "frontend/**"
       - ".github/workflows/frontend.yml"
       # ツールの版の出所。版だけを上げる PR でも新しい版で検査を走らせる（#1104）。
@@ -17,11 +17,7 @@ on:
       - "mise.lock"
   push:
     branches: [main]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend.yml"
-      - "mise.toml"
-      - "mise.lock"
+    paths: *trigger_paths
   workflow_dispatch:
 
 jobs:
